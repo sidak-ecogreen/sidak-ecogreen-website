@@ -29,31 +29,18 @@ var KONFIG = {
     info: 'data/cadangan-info.json'
   },
   batasWaktuMs: 12000,
-  // Jumlah RW di Kelurahan Lompoe, dipakai sebagai penyebut peta jalan pendataan.
-  // Bukan daftar RW mana saja, itu tetap dideteksi sendiri dari data.
-  // Angka 10 mengikuti cakupan survei kerentanan iklim SIDIK yang menjangkau 10 RW.
   jumlahRWKelurahan: 10,
-  // Angka acuan hasil pipeline lokal. Dipakai memeriksa apakah hitungan peramban benar.
   acuanZonaRW003: { 'Zona Ekonomi Rendah': 63, 'Zona Ekonomi Menengah': 54, 'Zona Ekonomi Tinggi': 10 },
-  // Halaman Cakupan Layanan Sampah. Berkasnya disiapkan build_situs_sidakeco.py dari
-  // 03_Final/Peta_Sampah dan 01_Mentah/rute_sampah_lompoe.xlsx.
   cakupan: {
     peta: 'aset/peta-cakupan-sampah.jpg',
     petaPenuh: 'unduh/Peta_Layanan_Angkutan_Sampah_Lompoe.jpg',
     rute: 'data/rute-sampah.json'
   },
-  // Peta risiko bencana. Daftar lembar, judul, legenda, dan sumbernya dibaca dari berkas
-  // ini, TIDAK ditulis mati di sini. Menambah lembar peta cukup menaruh berkasnya di
-  // 08_Aset/peta_bencana lalu menjalankan build_situs_sidakeco.py, sama seperti menambah
-  // RW cukup menambah baris di Sheet.
   bencana: 'data/peta-bencana.json',
-  // Peta kerentanan wilayah berbasis SIDIK. Angka tabelnya berasal dari berkas hasil
-  // build_sidik.py, bukan dari Google Sheets, sebab SIDIK adalah survei terpisah.
   kerentanan: 'data/peta-kerentanan.json',
   batas: 'data/peta-batas-rw.json'
 };
 
-// Kolom yang mutlak harus ada. Kalau salah satu hilang, situs berhenti dengan pesan jelas.
 var KOLOM_WAJIB = ['kode_kk', 'rw', 'gelombang_kkn', 'pekerjaan_kk', 'pendidikan_kk',
                    'daya_listrik', 'penghasilan_bulanan', 'jumlah_anggota', 'zona_ekonomi'];
 
@@ -61,6 +48,30 @@ var ZONA = ['Zona Ekonomi Rendah', 'Zona Ekonomi Menengah', 'Zona Ekonomi Tinggi
 
 var negara = { baris: [], kolom: [], rubrik: null, rw: [], sumber: 'langsung', info: null,
                rute: null, bencana: null, kerentanan: null, batas: null };
+
+var panzoomAktif = null;
+var urutKerentanan = { kunci: 'pi', arah: 'desc' };
+
+// Ikon SVG inline terkurasi (Lucide, lisensi ISC) tanpa pustaka eksternal
+var IKON = {
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>',
+  truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  minus: '<line x1="5" y1="12" x2="19" y2="12"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  zoomIn: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>',
+  zoomOut: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>',
+  reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  expand: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>',
+  arrowRight: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'
+};
 
 // ---------------------------------------------------------------- alat
 
@@ -76,6 +87,27 @@ function angkaID(n) {
   return Number(n).toLocaleString('id-ID');
 }
 
+function ikon(nama, kecil) {
+  var p = IKON[nama] || '';
+  if (!p) return '';
+  return '<svg class="ikon' + (kecil ? ' ikon-kecil' : '')
+    + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+}
+
+function jejakRoti(daftar) {
+  return '<nav aria-label="Jejak halaman"><ol class="jejak">'
+    + daftar.map(function (b, idx) {
+        var akhir = idx === daftar.length - 1;
+        var pisah = idx > 0 ? '<li class="jejak-pisah" aria-hidden="true">/</li>' : '';
+        if (akhir || !b.tautan) {
+          return pisah + '<li class="jejak-kini" aria-current="page">' + aman(b.judul) + '</li>';
+        }
+        return pisah + '<li><a href="' + aman(b.tautan) + '">' + aman(b.judul) + '</a></li>';
+      }).join('')
+    + '</ol></nav>';
+}
+
 function alamatCSV(gid) {
   return 'https://docs.google.com/spreadsheets/d/e/' + KONFIG.dokumen +
          '/pub?gid=' + gid + '&single=true&output=csv';
@@ -84,7 +116,7 @@ function alamatCSV(gid) {
 /** Pembaca CSV yang menghormati tanda kutip, karena isian bebas bisa memuat koma. */
 function bacaCSV(teks) {
   var baris = [], medan = '', deret = [], kutip = false, i, c;
-  teks = String(teks).replace(/^﻿/, '');
+  teks = String(teks).replace(/^\uFEFF/, '');
   for (i = 0; i < teks.length; i++) {
     c = teks[i];
     if (kutip) {
@@ -100,7 +132,7 @@ function bacaCSV(teks) {
   return baris;
 }
 
-/** Ubah CSV jadi daftar objek berkunci nama kolom. Baris tanpa kode_kk dibuang. */
+/** Ubah CSV jadi daftar objek berkunci nama kolom. Baris tanpa isi dibuang. */
 function keObjek(teks) {
   var baris = bacaCSV(teks);
   if (!baris.length) return { kolom: [], data: [] };
@@ -129,10 +161,6 @@ function ambilDenganBatasWaktu(url) {
   }, function (e) { clearTimeout(jam); throw e; });
 }
 
-/**
- * Coba ambil data langsung dari Sheet. Kalau gagal karena apa pun, pakai salinan
- * cadangan yang tersimpan di dalam situs, lalu beri tahu pengunjung secara terbuka.
- */
 function ambil(gid, berkasCadangan) {
   return ambilDenganBatasWaktu(alamatCSV(gid)).then(function (r) {
     if (!r.ok) throw new Error('Google membalas HTTP ' + r.status);
@@ -149,13 +177,6 @@ function ambil(gid, berkasCadangan) {
   });
 }
 
-/**
- * Ambil berkas JSON pelengkap yang ada di dalam situs sendiri.
- *
- * Kegagalannya sengaja TIDAK dilempar: berkas seperti daftar peta bencana bersifat
- * pelengkap, dan hilangnya tidak boleh menjatuhkan seluruh situs jadi halaman galat.
- * Yang terjadi cukup menunya tidak muncul, dan halamannya menjelaskan sendiri.
- */
 function ambilJSON(berkas) {
   return fetch(berkas)
     .then(function (r) { return r.ok ? r.json() : null; })
@@ -164,11 +185,6 @@ function ambilJSON(berkas) {
 
 // ---------------------------------------------------------------- rubrik
 
-/**
- * Baca lembar Rubrik jadi empat blok A sampai D, dikenali dari awalan judulnya.
- * Dicari berdasarkan judul, BUKAN nomor baris, supaya menambah atau menggeser baris
- * di Sheet tidak merusak apa pun.
- */
 function bacaRubrik(teks) {
   var blok = {}, kini = null;
   bacaCSV(teks).forEach(function (r) {
@@ -216,19 +232,11 @@ function periksaData(kolom, data, rubrik) {
     }
   });
 
-  // cukup laporkan beberapa contoh, jangan membanjiri layar
   return masalah.slice(0, 8);
 }
 
 // ---------------------------------------------------------------- skor
 
-/**
- * Hitung skor dan zona dari lembar Rubrik.
- *
- * WAJIB dihitung di sini, tidak boleh mengandalkan kolom zona_ekonomi yang tersimpan:
- * skrip Google Form tidak mengisi kolom itu, sehingga setiap baris baru dari gelombang
- * berikutnya akan berzona kosong. Kolom tersimpan hanya dipakai sebagai pembanding.
- */
 function beriZona(data, rubrik) {
   var bawah = rubrik.D['Batas atas Zona Rendah'];
   var atas = rubrik.D['Batas atas Zona Menengah'];
@@ -236,7 +244,7 @@ function beriZona(data, rubrik) {
 
   data.forEach(function (d) {
     d._skor = null; d._zona = '';
-    if (!d.daya_listrik) return;          // RW tanpa daya listrik tidak diberi zona (K17)
+    if (!d.daya_listrik) return;
 
     var bagian = [[rubrik.A, d.pekerjaan_kk, 'pekerjaan'],
                   [rubrik.B, d.pendidikan_kk, 'pendidikan'],
@@ -264,7 +272,7 @@ function beriZona(data, rubrik) {
   return { takDikenal: Object.keys(takDikenal), beda: beda };
 }
 
-// ---------------------------------------------------------------- tampilan
+// ---------------------------------------------------------------- tampilan status & menu
 
 function tampilkanGalat(judul, pesan, rincian) {
   el('memuat').hidden = true;
@@ -274,6 +282,20 @@ function tampilkanGalat(judul, pesan, rincian) {
   el('galat-rinci').innerHTML = (rincian && rincian.length)
     ? '<ul><li>' + rincian.join('</li><li>') + '</li></ul>' : '';
   el('galat').hidden = false;
+  perbaruiStatusHeader('galat', 'Gangguan data');
+}
+
+function perbaruiStatusHeader(jenis, teks) {
+  var st = el('status-data');
+  if (!st) return;
+  if (st.classList) {
+    st.classList.remove('cadangan');
+    if (jenis === 'cadangan') st.classList.add('cadangan');
+  }
+  if (typeof st.querySelector === 'function') {
+    var t = st.querySelector('.status-teks');
+    if (t) t.textContent = teks;
+  }
 }
 
 function pitaCadangan(sebab) {
@@ -284,9 +306,9 @@ function pitaCadangan(sebab) {
   pita.hidden = false;
   el('kaki-sumber').textContent = 'Sumber data: salinan cadangan per ' + tanggal
     + ' (' + sebab + ').';
+  perbaruiStatusHeader('cadangan', 'Salinan cadangan');
 }
 
-/** Satu butir menu, dipakai baik untuk menu utama maupun sub-menu. */
 function butirMenu(m, halamanKini) {
   var aktif = (m.kunci === halamanKini) ? ' aria-current="page"' : '';
   return '<a href="#/' + m.kunci + '"' + aktif + '>' + aman(m.judul) + '</a>';
@@ -295,9 +317,6 @@ function butirMenu(m, halamanKini) {
 function susunMenu(halamanKini) {
   var menu = [{ kunci: '', judul: 'Beranda' }];
 
-  // Tiap RW dikelompokkan di bawah satu induk, BUKAN sejajar di bilah menu. Kelurahan
-  // Lompoe punya 10 RW dan satu gelombang KKN mendata satu RW, jadi daftarnya tumbuh
-  // terus. Sepuluh butir sejajar akan meluber dan mendorong menu lain keluar layar.
   if (negara.rw.length) {
     menu.push({
       kunci: 'rw',
@@ -307,9 +326,6 @@ function susunMenu(halamanKini) {
       })
     });
   }
-  // Kedua peta wilayah dikelompokkan di bawah satu induk. Anaknya hanya dimasukkan bila
-  // bahannya benar-benar ada, sehingga induk tidak pernah berisi menu yang menuju halaman
-  // kosong. Halaman cakupan sampah selalu ada karena berkasnya lokal.
   var petaWilayah = [{ kunci: 'sampah', judul: 'Cakupan Layanan Sampah' }];
   if (negara.kerentanan && negara.kerentanan.rw && negara.kerentanan.rw.length) {
     petaWilayah.push({ kunci: 'kerentanan', judul: 'Kerentanan Wilayah' });
@@ -319,9 +335,6 @@ function susunMenu(halamanKini) {
   }
   menu.push({ kunci: 'peta', judul: 'Peta Wilayah', anak: petaWilayah });
 
-  // Sub-menunya terbentuk dari daftar peta, bukan diketik satu per satu. Menambah lembar
-  // peta tidak menuntut perubahan kode apa pun. Kalau manifesnya gagal dimuat, menunya
-  // tidak muncul sama sekali, bukan muncul sebagai menu kosong yang menyesatkan.
   if (negara.bencana && negara.bencana.peta && negara.bencana.peta.length) {
     menu.push({
       kunci: 'bencana',
@@ -337,21 +350,11 @@ function susunMenu(halamanKini) {
   el('daftar-menu').innerHTML = menu.map(function (m) {
     if (!m.anak) return '<li>' + butirMenu(m, halamanKini) + '</li>';
 
-    // Induk ditandai sedang dibuka bila halaman kini adalah induknya sendiri ATAU salah
-    // satu anaknya, supaya pengunjung tidak kehilangan jejak posisinya di sub-halaman.
-    //
-    // Keanggotaan diperiksa dari daftar anaknya, BUKAN dari awalan alamat. Anak tidak
-    // selalu beralamat di bawah induknya: halaman cakupan sampah tetap di #/sampah supaya
-    // tautan yang mungkin sudah dirujuk di modul dan tangkapan layar tidak berubah.
     var diDalam = halamanKini === m.kunci || m.anak.some(function (a) {
       return a.kunci === halamanKini || halamanKini.indexOf(a.kunci + '/') === 0;
     });
     var idSub = 'sub-' + m.kunci.replace(/[^a-z0-9]+/gi, '-');
 
-    // Daftar turun dibuka lewat TOMBOL, bukan lewat sorotan tetikus. Versi pertama memakai
-    // :hover dan :focus-within, dan itu keliru: pada layar sentuh serta sebagian trackpad,
-    // keadaan hover menempel setelah diketuk sehingga daftarnya tidak mau menutup dan
-    // menutupi isi halaman. Tombol punya keadaan yang jelas dan bisa ditutup kembali.
     return '<li class="punya-anak' + (diDalam ? ' di-dalam' : '') + '">'
       + '<span class="induk">'
       + butirMenu(m, halamanKini)
@@ -365,12 +368,11 @@ function susunMenu(halamanKini) {
   }).join('');
 }
 
-/** Tutup semua daftar turun. Dipanggil tiap pindah halaman, tekan Escape, atau klik di luar. */
 function tutupSubMenu() {
   var daftar = el('daftar-menu').querySelectorAll('li.punya-anak.buka');
   for (var i = 0; i < daftar.length; i++) {
     daftar[i].classList.remove('buka');
-    var t = daftar[i].querySelector('.buka-sub');
+    var t = typeof daftar[i].querySelector === 'function' ? daftar[i].querySelector('.buka-sub') : null;
     if (t) t.setAttribute('aria-expanded', 'false');
   }
 }
@@ -381,60 +383,102 @@ function hitungPer(data, kolom) {
   return h;
 }
 
-/**
- * Kartu ringkas tiap RW. Dipakai bersama oleh beranda dan halaman Data RW, supaya
- * keduanya mustahil menampilkan angka yang berbeda untuk hal yang sama.
- */
 function kartuTiapRW() {
   return negara.rw.map(function (r) {
     var isi = negara.baris.filter(function (x) { return x.rw === r; });
     var berzona = isi.filter(function (x) { return x._zona; }).length;
     var gel = Object.keys(hitungPer(isi, 'gelombang_kkn')).sort().join(', ');
+    var pilZona = berzona
+      ? '<span class="pil-status pil-status-hijau">Dengan Zona Ekonomi</span>'
+      : '<span class="pil-status pil-status-netral">Deskriptif Tanpa Zona</span>';
     return '<div class="kartu">'
+      + '<div class="kartu-kepala"><span>RW ' + aman(r) + '</span><span class="pil-gelombang">Gel. ' + aman(gel) + '</span></div>'
       + '<span class="kartu-angka">' + angkaID(isi.length) + '</span>'
-      + '<span class="kartu-label">kepala keluarga di RW ' + aman(r) + '</span>'
-      + '<p style="margin:.6em 0 0;font-size:.88rem;color:var(--teks-lembut)">'
-      + 'Didata gelombang ' + aman(gel) + (berzona ? '' : ', ditampilkan tanpa zona ekonomi')
-      + '</p>'
-      + '<p style="margin:.5em 0 0"><a href="#/rw/' + aman(r) + '">Lihat data RW ' + aman(r)
-      + '</a></p></div>';
+      + '<span class="kartu-label">kepala keluarga terdata</span>'
+      + pilZona
+      + '<p class="kartu-tautan"><a href="#/rw/' + aman(r) + '">Lihat data RW ' + aman(r)
+      + ' ' + ikon('arrowRight', true) + '</a></p></div>';
   }).join('');
 }
 
-/** Halaman induk Data RW, berisi daftar seluruh RW yang sudah terdata. */
+function segmenPetaJalan(terdata, total) {
+  var slot = [];
+  for (var i = 0; i < total; i++) {
+    slot.push('<span class="jalan-slot' + (i < terdata ? ' terisi' : '') + '"></span>');
+  }
+  return '<div class="jalan-segmen" aria-hidden="true">' + slot.join('') + '</div>';
+}
+
+// ---------------------------------------------------------------- daftar RW & beranda
+
 function halamanDaftarRW() {
   if (!negara.rw.length) {
     return '<h1>Data RW</h1><div class="catatan"><p>Belum ada RW yang terdata.</p></div>';
   }
-  var jiwa = negara.baris.reduce(function (a, x) {
-    return a + (Number(x.jumlah_anggota) || 0);
-  }, 0);
+  var jiwa = negara.baris.reduce(function (a, x) { return a + (Number(x.jumlah_anggota) || 0); }, 0);
+  var rwPunyaJiwa = negara.rw.filter(function (r) {
+    return negara.baris.some(function (x) { return x.rw === r && Number(x.jumlah_anggota) > 0; });
+  }).length;
   var total = KONFIG.jumlahRWKelurahan;
   var maju = Math.min(100, 100 * negara.rw.length / total);
+  var semuaVar = TABEL.concat(BANSOS.map(function (b) { return { kolom: b[0] }; }));
 
-  return '<h1>Data RW</h1>'
+  var barisBanding = negara.rw.map(function (r) {
+    var isi = negara.baris.filter(function (x) { return x.rw === r; });
+    var jw = isi.reduce(function (a, x) { return a + (Number(x.jumlah_anggota) || 0); }, 0);
+    var gel = Object.keys(hitungPer(isi, 'gelombang_kkn')).sort().join(', ');
+    var berzona = isi.filter(function (x) { return x._zona; });
+    var ringkasZona = 'Tanpa zona';
+    if (berzona.length) {
+      var hz = hitungPer(berzona, '_zona');
+      ringkasZona = (hz[ZONA[0]] || 0) + 'R / ' + (hz[ZONA[1]] || 0) + 'M / ' + (hz[ZONA[2]] || 0) + 'T';
+    }
+    var adaVar = semuaVar.filter(function (s) {
+      return isi.some(function (d) { return (d[s.kolom] || '') !== ''; });
+    }).length;
+    return '<tr><td><a href="#/rw/' + aman(r) + '"><strong>RW ' + aman(r) + '</strong></a></td>'
+      + '<td>Gel. ' + aman(gel) + '</td>'
+      + '<td class="angka">' + angkaID(isi.length) + '</td>'
+      + '<td class="angka">' + (jw ? angkaID(jw) : 'Tidak didata') + '</td>'
+      + '<td>' + aman(ringkasZona) + '</td>'
+      + '<td class="angka">' + adaVar + '/' + semuaVar.length + '</td></tr>';
+  }).join('');
+
+  return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Data RW' }])
+    + '<h1>Data RW</h1>'
     + '<div class="sambutan">'
     + '<p>Pendataan dilakukan bertahap, <strong>satu gelombang KKN mendata satu RW</strong>, '
     + 'lalu diwariskan ke gelombang berikutnya. Halaman ini memuat seluruh RW yang datanya '
-    + 'sudah masuk. Pilih salah satu untuk melihat rincian rumah tangganya.</p>'
+    + 'sudah masuk beserta ringkasan perbandingannya.</p>'
     + '</div>'
 
     + '<div class="kartu-baris">'
-    + '<div class="kartu"><span class="kartu-angka">' + angkaID(negara.rw.length) + '</span>'
-    + '<span class="kartu-label">RW sudah terdata</span></div>'
-    + '<div class="kartu"><span class="kartu-angka">' + angkaID(negara.baris.length)
-    + '</span><span class="kartu-label">kepala keluarga</span></div>'
-    + '<div class="kartu"><span class="kartu-angka">' + angkaID(jiwa) + '</span>'
-    + '<span class="kartu-label">jiwa tercatat</span></div>'
+    + '<div class="kartu"><div class="kartu-kepala"><span>Cakupan RW</span><span class="kartu-ikon">' + ikon('map') + '</span></div>'
+    + '<span class="kartu-angka">' + angkaID(negara.rw.length) + ' / ' + total + '</span>'
+    + '<span class="kartu-label">RW sudah terdata (' + maju.toFixed(0) + '%)</span></div>'
+    + '<div class="kartu"><div class="kartu-kepala"><span>Rumah Tangga</span><span class="kartu-ikon">' + ikon('home') + '</span></div>'
+    + '<span class="kartu-angka">' + angkaID(negara.baris.length) + '</span>'
+    + '<span class="kartu-label">kepala keluarga terdata</span></div>'
+    + '<div class="kartu"><div class="kartu-kepala"><span>Penduduk</span><span class="kartu-ikon">' + ikon('users') + '</span></div>'
+    + '<span class="kartu-angka">' + angkaID(jiwa) + '</span>'
+    + '<span class="kartu-label">jiwa tercatat</span>'
+    + '<span class="kartu-ket">Tercatat di ' + angkaID(rwPunyaJiwa) + ' dari ' + angkaID(negara.rw.length) + ' RW</span></div>'
     + '</div>'
 
     + '<div class="jalan">'
-    + '<div class="jalan-lajur"><div class="jalan-maju" style="--lebar:' + maju.toFixed(1)
-    + '%"></div></div>'
+    + segmenPetaJalan(negara.rw.length, total)
+    + '<div class="jalan-lajur"><div class="jalan-maju" style="--lebar:' + maju.toFixed(1) + '%"></div></div>'
     + '<div class="jalan-ket"><span><strong>' + angkaID(negara.rw.length) + ' dari ' + total
     + ' RW</strong> sudah terdata</span><span>' + maju.toFixed(0) + '%</span></div>'
     + '</div>'
 
+    + '<h2>Ringkasan perbandingan RW</h2>'
+    + '<div class="gulung"><table class="tabel-lebar"><thead><tr>'
+    + '<th>Wilayah</th><th>Gelombang</th><th class="angka">KK</th>'
+    + '<th class="angka">Jiwa</th><th>Zona Ekonomi</th><th class="angka">Kelengkapan</th>'
+    + '</tr></thead><tbody>' + barisBanding + '</tbody></table></div>'
+
+    + '<h2>Pilih RW untuk rincian lengkap</h2>'
     + '<div class="kartu-baris">' + kartuTiapRW() + '</div>'
 
     + '<div class="catatan"><p><strong>Kenapa sebagian RW tidak punya zona ekonomi.</strong> '
@@ -446,52 +490,85 @@ function halamanDaftarRW() {
 function beranda() {
   var d = negara.baris;
   var jiwa = d.reduce(function (a, x) { return a + (Number(x.jumlah_anggota) || 0); }, 0);
+  var rwPunyaJiwa = negara.rw.filter(function (r) {
+    return d.some(function (x) { return x.rw === r && Number(x.jumlah_anggota) > 0; });
+  }).length;
   var gelombang = Object.keys(hitungPer(d, 'gelombang_kkn')).sort();
   var total = KONFIG.jumlahRWKelurahan;
   var maju = Math.min(100, 100 * negara.rw.length / total);
+  var jmlRute = (negara.rute && negara.rute.jumlah) ? angkaID(negara.rute.jumlah) + ' rute aktif' : 'Peta skala 1:18.500';
+  var jmlSidik = (negara.kerentanan && negara.kerentanan.jumlah_rw) ? angkaID(negara.kerentanan.jumlah_rw) + ' RW dinilai' : 'Indeks SIDIK';
+  var jmlBencana = (negara.bencana && negara.bencana.peta) ? angkaID(negara.bencana.peta.length) + ' lembar peta' : 'Model INARISK';
 
   var kartuRW = kartuTiapRW();
 
   return '<div class="sambutan">'
-    + '<h1>Selamat datang di SIDAK-EcoGreen Kelurahan Lompoe</h1>'
-    + '<p>SIDAK-EcoGreen adalah pendataan kondisi sosial ekonomi rumah tangga beserta '
-    + 'cakupan layanan jemput sampah di Kelurahan Lompoe, Kecamatan Bacukiki, Kota Parepare. '
-    + 'Datanya dikumpulkan langsung dari rumah ke rumah oleh mahasiswa KKN Universitas '
-    + 'Hasanuddin bersama pemerintah kelurahan.</p>'
-    // Nama ini masih baru bagi warga, jadi artinya dijelaskan sekali di beranda alih-alih
-    // dibiarkan jadi singkatan yang tidak berarti apa-apa.
-    + '<p><strong>Eco</strong> menunjuk kondisi ekonomi rumah tangga yang mulai didata sejak '
-    + 'gelombang sebelumnya, <strong>Green</strong> menunjuk sisi lingkungan yang '
-    + 'ditambahkan berupa cakupan layanan sampah dan peta risiko bencana.</p>'
-    + '<p>Tujuannya sederhana: <strong>menyediakan gambaran yang bisa dipakai mengambil '
-    + 'keputusan</strong>, terutama untuk penataan layanan persampahan dan penyaluran bantuan, '
-    + 'tanpa perlu menerka-nerka kondisi warga.</p>'
+    + '<span class="hero-eyebrow">' + ikon('layers', true) + ' Sistem Informasi Data Kelurahan Lompoe</span>'
+    + '<h1>SIDAK-EcoGreen Kelurahan Lompoe</h1>'
+    + '<p>Portal data sosial ekonomi rumah tangga, cakupan layanan jemput sampah, kerentanan '
+    + 'iklim wilayah, dan peta risiko bencana Kelurahan Lompoe, Kecamatan Bacukiki, Kota Parepare. '
+    + 'Disusun bersama Pemerintah Kelurahan Lompoe untuk mendukung keputusan berbasis bukti.</p>'
+    + '<div class="eco-green-grid">'
+    + '<div class="eco-green-item"><strong>Eco (Sosial Ekonomi):</strong> Profil rumah tangga dan pengelompokan zona ekonomi X3-L hasil pendataan pintu ke pintu.</div>'
+    + '<div class="eco-green-item"><strong>Green (Lingkungan &amp; Spasial):</strong> Cakupan rute angkutan sampah DLH, kerentanan iklim SIDIK 10 RW, dan peta risiko bencana INARISK.</div>'
     + '</div>'
+    + '<div class="hero-aksi">'
+    + '<a class="tombol-utama" href="#/rw">' + ikon('users', true) + ' Jelajahi Data RW</a>'
+    + '<a class="tombol-sekunder" href="#/peta">' + ikon('map', true) + ' Buka Peta Wilayah</a>'
+    + '</div></div>'
 
     + '<div class="kartu-baris">'
-    + '<div class="kartu"><span class="kartu-angka">' + angkaID(negara.rw.length) + '</span>'
-    + '<span class="kartu-label">RW sudah terdata</span></div>'
-    + '<div class="kartu"><span class="kartu-angka">' + angkaID(d.length) + '</span>'
-    + '<span class="kartu-label">kepala keluarga</span></div>'
-    + '<div class="kartu"><span class="kartu-angka">' + angkaID(jiwa) + '</span>'
-    + '<span class="kartu-label">jiwa tercatat</span></div>'
-    + '<div class="kartu"><span class="kartu-angka">' + aman(gelombang.join(', ')) + '</span>'
-    + '<span class="kartu-label">gelombang KKN pendata</span></div>'
+    + '<div class="kartu"><div class="kartu-kepala"><span>Cakupan RW</span><span class="kartu-ikon">' + ikon('map') + '</span></div>'
+    + '<span class="kartu-angka">' + angkaID(negara.rw.length) + ' / ' + total + '</span>'
+    + '<span class="kartu-label">RW sudah terdata</span>'
+    + '<span class="kartu-ket">' + maju.toFixed(0) + '% dari target ' + total + ' RW kelurahan</span></div>'
+    + '<div class="kartu"><div class="kartu-kepala"><span>Rumah Tangga</span><span class="kartu-ikon">' + ikon('home') + '</span></div>'
+    + '<span class="kartu-angka">' + angkaID(d.length) + '</span>'
+    + '<span class="kartu-label">kepala keluarga</span>'
+    + '<span class="kartu-ket">Gabungan seluruh RW terdata</span></div>'
+    + '<div class="kartu"><div class="kartu-kepala"><span>Penduduk</span><span class="kartu-ikon">' + ikon('users') + '</span></div>'
+    + '<span class="kartu-angka">' + angkaID(jiwa) + '</span>'
+    + '<span class="kartu-label">jiwa tercatat</span>'
+    + '<span class="kartu-ket">Tercatat di ' + angkaID(rwPunyaJiwa) + ' dari ' + angkaID(negara.rw.length) + ' RW</span></div>'
+    + '<div class="kartu"><div class="kartu-kepala"><span>Gelombang KKN</span><span class="kartu-ikon">' + ikon('book') + '</span></div>'
+    + '<div class="gelombang-deret">' + gelombang.map(function (g) {
+        return '<span class="pil-gelombang">Gel. ' + aman(g) + '</span>';
+      }).join('') + '</div>'
+    + '<span class="kartu-label">Universitas Hasanuddin</span>'
+    + '<span class="kartu-ket">Berlanjut antar gelombang</span></div>'
+    + '</div>'
+
+    + '<h2>Modul Spasial &amp; Lingkungan</h2>'
+    + '<div class="modul-grid">'
+    + '<a class="kartu-modul" href="#/sampah">'
+    + '<span class="kartu-ikon">' + ikon('truck') + '</span>'
+    + '<span class="kartu-modul-judul">Cakupan Layanan Sampah</span>'
+    + '<span class="kartu-modul-ket">Peta rute pengangkutan sampah dan jadwal penjemputan DLH Kota Parepare.</span>'
+    + '<span class="kartu-modul-meta">' + jmlRute + ' ' + ikon('arrowRight', true) + '</span></a>'
+    + '<a class="kartu-modul" href="#/kerentanan">'
+    + '<span class="kartu-ikon">' + ikon('shield') + '</span>'
+    + '<span class="kartu-modul-judul">Kerentanan Wilayah (SIDIK)</span>'
+    + '<span class="kartu-modul-ket">Indeks kerentanan (V) dan potensi dampak perubahan iklim (PI) seluruh RW.</span>'
+    + '<span class="kartu-modul-meta">' + jmlSidik + ' ' + ikon('arrowRight', true) + '</span></a>'
+    + '<a class="kartu-modul" href="#/bencana">'
+    + '<span class="kartu-ikon">' + ikon('flame') + '</span>'
+    + '<span class="kartu-modul-judul">Peta Risiko Bencana</span>'
+    + '<span class="kartu-modul-ket">Pemetaan multi-bahaya INARISK BNPB skala 1:25.000 dengan batas RW.</span>'
+    + '<span class="kartu-modul-meta">' + jmlBencana + ' ' + ikon('arrowRight', true) + '</span></a>'
     + '</div>'
 
     + '<div class="jalan">'
-    + '<h2 style="margin-top:0">Peta jalan pendataan</h2>'
-    + '<p>Mendata seluruh kelurahan sekaligus tidak realistis bagi satu tim KKN. Karena itu '
-    + 'disepakati bersama pemerintah kelurahan: <strong>satu gelombang KKN mendata satu '
-    + 'RW</strong>, lalu diwariskan ke gelombang berikutnya.</p>'
-    + '<div class="jalan-lajur"><div class="jalan-maju" style="--lebar:' + maju.toFixed(1)
-    + '%"></div></div>'
+    + '<h2>Peta jalan pendataan</h2>'
+    + '<p>Disepakati bersama pemerintah kelurahan: <strong>satu gelombang KKN mendata satu '
+    + 'RW</strong>, lalu diwariskan ke gelombang berikutnya hingga seluruh ' + total + ' RW terdata.</p>'
+    + segmenPetaJalan(negara.rw.length, total)
+    + '<div class="jalan-lajur"><div class="jalan-maju" style="--lebar:' + maju.toFixed(1) + '%"></div></div>'
     + '<div class="jalan-ket"><span><strong>' + angkaID(negara.rw.length) + ' dari ' + total
     + ' RW</strong> sudah terdata</span><span>' + maju.toFixed(0) + '%</span></div>'
     + '</div>'
 
     + '<h2>Cara sistem ini bekerja</h2>'
-    + '<p>Dirancang supaya tetap jalan walau tidak ada yang paham teknis di tim berikutnya.</p>'
+    + '<p>Dirancang supaya tetap jalan walau tidak ada anggota teknis di tim berikutnya.</p>'
     + '<div class="langkah">'
     + '<div><h3>Mendata</h3><p>Tim KKN mendatangi rumah warga dan mengisi formulir digital '
     + 'yang pertanyaannya sudah dikunci, sehingga jawabannya seragam antar gelombang.</p></div>'
@@ -511,7 +588,8 @@ function beranda() {
     + 'Rinciannya ada di <a href="#/metodologi">halaman Metodologi</a>.</p></div>';
 }
 
-/** Ubah satu blok rubrik jadi tabel, dikelompokkan menurut skornya. */
+// ---------------------------------------------------------------- metodologi
+
 function tabelRubrik(blok, judulKiri) {
   var perSkor = {};
   Object.keys(blok).forEach(function (k) {
@@ -522,12 +600,11 @@ function tabelRubrik(blok, judulKiri) {
     + '<th class="angka">Skor</th></tr></thead><tbody>'
     + skor.map(function (s) {
         return '<tr><td>' + perSkor[s].map(aman).join(', ') + '</td>'
-          + '<td class="angka">' + aman(s) + '</td></tr>';
+          + '<td class="angka"><span class="pil-gelombang">' + aman(s) + '</span></td></tr>';
       }).join('')
     + '</tbody></table></div>';
 }
 
-/** Matriks terbuka: variabel mana ditanyakan di RW mana. Seluruhnya dihitung dari data. */
 function matriksInstrumen() {
   var semua = TABEL.concat(BANSOS.map(function (b) { return { kolom: b[0], judul: b[1] }; }));
   var beda = 0;
@@ -538,18 +615,24 @@ function matriksInstrumen() {
       });
       return { r: r, ada: ada };
     });
-    if (sel.some(function (x) { return x.ada; }) && sel.some(function (x) { return !x.ada; })) beda++;
-    return '<tr><td>' + aman(spek.judul) + '</td>'
+    var berbeda = sel.some(function (x) { return x.ada; }) && sel.some(function (x) { return !x.ada; });
+    if (berbeda) beda++;
+    return '<tr data-beda="' + (berbeda ? '1' : '0') + '"><td>' + aman(spek.judul) + '</td>'
       + sel.map(function (x) {
-          return x.ada ? '<td class="ada" title="ditanyakan">ada</td>'
-                       : '<td class="tidak" title="tidak ditanyakan">tidak</td>';
+          return x.ada
+            ? '<td class="ada" title="Ditanyakan"><span class="tanda tanda-ada">' + ikon('check', true) + '</span><span class="sr">ada</span></td>'
+            : '<td class="tidak" title="Tidak ditanyakan"><span class="tanda tanda-tidak">' + ikon('minus', true) + '</span><span class="sr">tidak</span></td>';
         }).join('') + '</tr>';
   }).join('');
 
   return '<p>Dari ' + semua.length + ' variabel yang ditampilkan situs ini, <strong>'
     + beda + ' di antaranya tidak ditanyakan secara seragam</strong> di semua RW. '
     + 'Tabel ini dihitung langsung dari datanya, bukan diketik tangan, jadi selalu jujur.</p>'
-    + '<div class="gulung"><table class="matriks"><thead><tr><th>Variabel</th>'
+    + '<div class="filter-baris">'
+    + '<button type="button" class="pil-tautan aktif" data-matriks-filter="semua" aria-pressed="true">Semua ' + semua.length + ' variabel</button>'
+    + '<button type="button" class="pil-tautan" data-matriks-filter="beda" aria-pressed="false">Hanya yang berbeda (' + beda + ')</button>'
+    + '</div>'
+    + '<div class="gulung"><table class="matriks tabel-lebar" id="tabel-matriks"><thead><tr><th>Variabel</th>'
     + negara.rw.map(function (r) { return '<th class="rw">RW ' + aman(r) + '</th>'; }).join('')
     + '</tr></thead><tbody>' + baris + '</tbody></table></div>';
 }
@@ -562,62 +645,75 @@ function halamanMetodologi() {
   }));
   var min = Math.min.apply(null, nilai) * 3, maks = Math.max.apply(null, nilai) * 3;
 
-  // contoh perhitungan memakai satu baris nyata, bukan angka karangan
   var c = negara.baris.filter(function (d) { return d._zona; })[0];
   var contoh = '';
   if (c) {
-    contoh = '<h3>Contoh perhitungan</h3>'
-      + '<p>Memakai satu rumah tangga yang benar-benar ada di data, kode <code>'
+    contoh = '<div class="tabel-blok" id="met-contoh"><h3>Contoh perhitungan nyata</h3>'
+      + '<p class="tabel-ket">Memakai satu rumah tangga yang benar-benar ada di data, kode <code>'
       + aman(c.kode_kk) + '</code>.</p>'
       + '<div class="gulung"><table><thead><tr><th>Variabel</th><th>Jawaban</th>'
       + '<th class="angka">Skor</th></tr></thead><tbody>'
-      + '<tr><td>Pekerjaan</td><td>' + aman(c.pekerjaan_kk) + '</td><td class="angka">'
-      + r.A[c.pekerjaan_kk] + '</td></tr>'
-      + '<tr><td>Pendidikan</td><td>' + aman(c.pendidikan_kk) + '</td><td class="angka">'
-      + r.B[c.pendidikan_kk] + '</td></tr>'
-      + '<tr><td>Daya listrik</td><td>' + aman(c.daya_listrik) + '</td><td class="angka">'
-      + r.C[c.daya_listrik] + '</td></tr>'
-      + '<tr><td><strong>Jumlah</strong></td><td></td><td class="angka"><strong>'
-      + c._skor + '</strong></td></tr></tbody></table></div>'
-      + '<p>Skor ' + c._skor + ' masuk rentang <strong>'
-      + aman(c._zona.replace('Zona Ekonomi ', '')) + '</strong>.</p>';
+      + '<tr><td>Pekerjaan</td><td>' + aman(c.pekerjaan_kk) + '</td><td class="angka">' + r.A[c.pekerjaan_kk] + '</td></tr>'
+      + '<tr><td>Pendidikan</td><td>' + aman(c.pendidikan_kk) + '</td><td class="angka">' + r.B[c.pendidikan_kk] + '</td></tr>'
+      + '<tr><td>Daya listrik</td><td>' + aman(c.daya_listrik) + '</td><td class="angka">' + r.C[c.daya_listrik] + '</td></tr>'
+      + '<tr><td><strong>Jumlah</strong></td><td></td><td class="angka"><strong>' + c._skor + '</strong></td></tr></tbody></table></div>'
+      + '<p class="kartu-meta">Skor <strong>' + c._skor + '</strong> masuk rentang <strong>'
+      + aman(c._zona.replace('Zona Ekonomi ', '')) + '</strong>.</p></div>';
   }
 
   var sumber = negara.rw.map(function (kode) {
     var isi = negara.baris.filter(function (d) { return d.rw === kode; });
     var berzona = isi.filter(function (d) { return d._zona; }).length;
-    return '<tr><td>RW ' + aman(kode) + '</td>'
+    return '<tr><td><a href="#/rw/' + aman(kode) + '"><strong>RW ' + aman(kode) + '</strong></a></td>'
       + '<td class="angka">' + angkaID(isi.length) + '</td>'
-      + '<td>' + aman(Object.keys(hitungPer(isi, 'gelombang_kkn')).sort().join(', ')) + '</td>'
-      + '<td>' + (berzona ? 'Ya' : 'Tidak, daya listrik tidak ditanyakan') + '</td></tr>';
+      + '<td>Gel. ' + aman(Object.keys(hitungPer(isi, 'gelombang_kkn')).sort().join(', ')) + '</td>'
+      + '<td>' + (berzona ? '<span class="pil-status pil-status-hijau">Ya</span>'
+                          : '<span class="pil-status pil-status-netral">Tidak, daya listrik tidak ditanyakan</span>') + '</td></tr>';
   }).join('');
 
-  return '<h1>Metodologi</h1>'
-    + '<p>Halaman ini menjelaskan asal-usul setiap angka di situs ini. Rubrik yang ditampilkan '
+  return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Metodologi' }])
+    + '<h1>Metodologi</h1>'
+    + '<div class="sambutan"><p>Halaman ini menjelaskan asal-usul setiap angka di situs ini. Rubrik yang ditampilkan '
     + 'di bawah <strong>dibaca langsung dari basis data yang sama</strong> dengan yang dipakai '
-    + 'menghitung, sehingga mustahil berbeda dengan angka yang tampil di halaman RW.</p>'
+    + 'menghitung, sehingga mustahil berbeda dengan angka yang tampil di halaman RW.</p></div>'
 
-    + '<h2>Zona ekonomi</h2>'
+    + '<div class="loncat-bar"><div class="loncat-bagian">'
+    + '<button type="button" class="pil-tautan" data-gulir="met-zona">Zona Ekonomi</button>'
+    + '<button type="button" class="pil-tautan" data-gulir="met-rubrik">Rubrik A-C</button>'
+    + (c ? '<button type="button" class="pil-tautan" data-gulir="met-contoh">Contoh Hitung</button>' : '')
+    + '<button type="button" class="pil-tautan" data-gulir="met-sumber">Sumber RW</button>'
+    + '<button type="button" class="pil-tautan" data-gulir="met-matriks">Matriks Instrumen</button>'
+    + '<button type="button" class="pil-tautan" data-gulir="met-privasi">Privasi &amp; Pemutakhiran</button>'
+    + '</div></div>'
+
+    + '<h2 id="met-zona">Zona ekonomi</h2>'
     + '<p>Zona menggambarkan kondisi ekonomi rumah tangga secara ringkas, disusun dari tiga '
     + 'variabel yang seluruhnya berupa data aktual hasil wawancara. Variabel pendapatan '
     + '<strong>tidak dipakai</strong> karena tidak ditanyakan pada seluruh RW, dan '
     + 'menurunkannya dari variabel lain akan menghasilkan angka yang tidak dapat '
     + 'dipertanggungjawabkan.</p>'
-    + '<div class="rumus"><code>Skor total = Pekerjaan + Pendidikan + Daya listrik</code><br>'
-    + 'Rentang ' + min + ' sampai ' + maks + '. Ambang: sampai ' + bawah + ' berarti Rendah, '
-    + (bawah + 1) + ' sampai ' + atas + ' Menengah, di atas ' + atas + ' Tinggi.</div>'
+    + '<div class="rumus">'
+    + '<div class="rumus-persamaan">Skor total = Pekerjaan + Pendidikan + Daya listrik</div>'
+    + '<div>Rentang skor <strong>' + min + '</strong> sampai <strong>' + maks + '</strong> (dibaca langsung dari lembar Rubrik).</div>'
+    + '<div class="ambang-baris">'
+    + '<span class="label label-rendah">' + min + '-' + bawah + ': Rendah</span>'
+    + '<span class="label label-menengah">' + (bawah + 1) + '-' + atas + ': Menengah</span>'
+    + '<span class="label label-tinggi">' + (atas + 1) + '-' + maks + ': Tinggi</span>'
+    + '</div></div>'
 
-    + '<h3>Skor pekerjaan</h3>' + tabelRubrik(r.A, 'Kategori pekerjaan')
-    + '<h3>Skor pendidikan</h3>' + tabelRubrik(r.B, 'Pendidikan terakhir')
-    + '<h3>Skor daya listrik</h3>' + tabelRubrik(r.C, 'Daya terpasang')
+    + '<div id="met-rubrik">'
+    + '<div class="tabel-blok"><h3>A. Skor pekerjaan</h3>' + tabelRubrik(r.A, 'Kategori pekerjaan') + '</div>'
+    + '<div class="tabel-blok"><h3>B. Skor pendidikan</h3>' + tabelRubrik(r.B, 'Pendidikan terakhir') + '</div>'
+    + '<div class="tabel-blok"><h3>C. Skor daya listrik</h3>' + tabelRubrik(r.C, 'Daya terpasang') + '</div>'
+    + '</div>'
     + contoh
 
-    + '<h2>Sumber data tiap RW</h2>'
+    + '<h2 id="met-sumber">Sumber data tiap RW</h2>'
     + '<div class="gulung"><table><thead><tr><th>Wilayah</th>'
     + '<th class="angka">Rumah tangga</th><th>Gelombang pendata</th><th>Diberi zona</th>'
     + '</tr></thead><tbody>' + sumber + '</tbody></table></div>'
 
-    + '<h2>Perbedaan instrumen antar RW</h2>'
+    + '<h2 id="met-matriks">Perbedaan instrumen antar RW</h2>'
     + matriksInstrumen()
     + '<div class="catatan"><p><strong>Ini keterbatasan yang disampaikan terbuka, bukan '
     + 'kesalahan yang disembunyikan.</strong> Setiap gelombang KKN sebelumnya menyusun '
@@ -626,44 +722,50 @@ function halamanMetodologi() {
     + 'sudah ditanya dan jawabannya nol. Mulai gelombang yang memakai formulir terkunci, '
     + 'seluruh RW akan ditanyai hal yang sama.</p></div>'
 
-    + '<h2>Perlindungan data warga</h2>'
+    + '<div class="tata-kelola-grid" id="met-privasi">'
+    + '<div class="tata-kelola-kartu"><h2>' + ikon('shield') + ' Perlindungan data warga</h2>'
     + '<p>Nama, nomor induk kependudukan, nomor kartu keluarga, dan alamat <strong>tidak '
     + 'pernah dikirim ke halaman ini</strong>. Keempatnya berhenti di basis data internal '
     + 'milik pemerintah kelurahan. Yang ditampilkan hanya angka gabungan dan kode rumah '
-    + 'tangga yang tidak dapat ditelusuri ke orang tertentu.</p>'
-
-    + '<h2>Pemutakhiran</h2>'
+    + 'tangga yang tidak dapat ditelusuri ke orang tertentu.</p></div>'
+    + '<div class="tata-kelola-kartu"><h2>' + ikon('refresh') + ' Pemutakhiran</h2>'
     + '<p>Halaman ini membaca basis data setiap kali dibuka, jadi angkanya mengikuti data '
     + 'terakhir yang dimasukkan petugas. Bila basis data sedang tidak dapat dijangkau, situs '
-    + 'menampilkan salinan terakhir beserta keterangan tanggalnya di bagian atas halaman.</p>';
+    + 'menampilkan salinan terakhir beserta keterangan tanggalnya di bagian atas halaman.</p></div>'
+    + '</div>';
 }
 
-/* Daftar tabel yang MUNGKIN tampil. Yang benar-benar tampil ditentukan datanya sendiri:
-   kolom yang kosong seluruhnya untuk satu RW dilewati begitu saja. Dengan begitu RW 001
-   menampilkan penghasilan tanpa daya listrik, RW 003 sebaliknya, dan RW baru yang mengisi
-   keduanya menampilkan dua-duanya. Semuanya tanpa menyentuh kode. */
+// ---------------------------------------------------------------- tabel RW
+
 var TABEL = [
-  { kolom: 'pekerjaan_kk', judul: 'Pekerjaan kepala keluarga', blok: 'A' },
-  { kolom: 'pendidikan_kk', judul: 'Pendidikan terakhir kepala keluarga', blok: 'B' },
-  { kolom: 'penghasilan_bulanan', judul: 'Penghasilan rumah tangga per bulan',
+  { kolom: 'pekerjaan_kk', judul: 'Pekerjaan kepala keluarga', blok: 'A', grup: 'ekonomi' },
+  { kolom: 'pendidikan_kk', judul: 'Pendidikan terakhir kepala keluarga', blok: 'B', grup: 'demografi' },
+  { kolom: 'penghasilan_bulanan', judul: 'Penghasilan rumah tangga per bulan', grup: 'ekonomi',
     urut: ['Tidak berpenghasilan', 'Rp0 - Rp1.000.000', 'Rp1.000.001 - Rp3.000.000',
            'Di atas Rp3.000.000'] },
-  { kolom: 'daya_listrik', judul: 'Daya listrik terpasang', blok: 'C' },
-  { kolom: 'status_bansos', judul: 'Status penerimaan bantuan sosial',
+  { kolom: 'daya_listrik', judul: 'Daya listrik terpasang', blok: 'C', grup: 'ekonomi' },
+  { kolom: 'status_bansos', judul: 'Status penerimaan bantuan sosial', grup: 'bansos',
     urut: ['Tidak Ada', 'Penerima', 'Double Assistance'] },
-  { kolom: 'status_tempat_tinggal', judul: 'Status tempat tinggal' },
-  { kolom: 'kelayakan_rumah', judul: 'Kelayakan bangunan rumah', urut: ['Layak', 'Tidak layak'] },
-  { kolom: 'kelayakan_toilet', judul: 'Kelayakan jamban', urut: ['Layak', 'Tidak layak'] },
-  { kolom: 'sanitasi_rumah_tangga', judul: 'Kondisi sanitasi rumah tangga',
+  { kolom: 'status_tempat_tinggal', judul: 'Status tempat tinggal', grup: 'perumahan' },
+  { kolom: 'kelayakan_rumah', judul: 'Kelayakan bangunan rumah', urut: ['Layak', 'Tidak layak'], grup: 'perumahan' },
+  { kolom: 'kelayakan_toilet', judul: 'Kelayakan jamban', urut: ['Layak', 'Tidak layak'], grup: 'perumahan' },
+  { kolom: 'sanitasi_rumah_tangga', judul: 'Kondisi sanitasi rumah tangga', grup: 'perumahan',
     urut: ['Layak', 'Cukup layak', 'Kurang layak', 'Tidak layak', 'Tidak ada'] },
-  { kolom: 'sumber_air', judul: 'Sumber air bersih utama' },
-  { kolom: 'akses_air_bersih', judul: 'Akses air bersih', urut: ['Ya', 'Tidak'] },
-  { kolom: 'status_imb', judul: 'Kepemilikan IMB atau PBG', urut: ['Ada', 'Tidak ada'] },
-  { kolom: 'jenis_kelamin_kk', judul: 'Jenis kelamin kepala keluarga' },
-  { kolom: 'status_pernikahan_kk', judul: 'Status pernikahan kepala keluarga',
+  { kolom: 'sumber_air', judul: 'Sumber air bersih utama', grup: 'perumahan' },
+  { kolom: 'akses_air_bersih', judul: 'Akses air bersih', urut: ['Ya', 'Tidak'], grup: 'perumahan' },
+  { kolom: 'status_imb', judul: 'Kepemilikan IMB atau PBG', urut: ['Ada', 'Tidak ada'], grup: 'perumahan' },
+  { kolom: 'jenis_kelamin_kk', judul: 'Jenis kelamin kepala keluarga', grup: 'demografi' },
+  { kolom: 'status_pernikahan_kk', judul: 'Status pernikahan kepala keluarga', grup: 'demografi',
     urut: ['Belum kawin', 'Kawin', 'Cerai hidup', 'Cerai mati'] },
-  { kolom: 'agama_kk', judul: 'Agama kepala keluarga' },
-  { kolom: 'jumlah_anggota', judul: 'Jumlah anggota rumah tangga', angka: true }
+  { kolom: 'agama_kk', judul: 'Agama kepala keluarga', grup: 'demografi' },
+  { kolom: 'jumlah_anggota', judul: 'Jumlah anggota rumah tangga', angka: true, grup: 'demografi' }
+];
+
+var GRUP_RW = [
+  { kunci: 'ekonomi', judul: 'Ekonomi & Pekerjaan' },
+  { kunci: 'demografi', judul: 'Demografi & Pendidikan' },
+  { kunci: 'perumahan', judul: 'Perumahan, Air & Sanitasi' },
+  { kunci: 'bansos', judul: 'Bantuan Sosial' }
 ];
 
 var BANSOS = [
@@ -689,7 +791,6 @@ function barisTabel(pasangan, dari, warnaKurang) {
   }).join('');
 }
 
-/** Susun satu tabel frekuensi. Mengembalikan string kosong bila kolomnya tidak terisi. */
 function tabelFrekuensi(isi, spek) {
   var terisi = isi.filter(function (d) { return (d[spek.kolom] || '') !== ''; });
   if (!terisi.length) return '';
@@ -700,7 +801,6 @@ function tabelFrekuensi(isi, spek) {
   var kunci = Object.keys(h);
   var urut;
   if (spek.blok && negara.rubrik[spek.blok]) {
-    // urutan mengikuti lembar Rubrik, jadi merevisi rubrik ikut mengubah urutan tabel
     urut = Object.keys(negara.rubrik[spek.blok]);
   } else if (spek.urut) {
     urut = spek.urut;
@@ -718,16 +818,23 @@ function tabelFrekuensi(isi, spek) {
       .map(function (k) { return [k, h[k]]; });
   }
 
+  var rasio = isi.length ? (terisi.length / isi.length) : 1;
+  var lencanaKurang = rasio < 0.8
+    ? '<span class="pil-status pil-status-kuning">Terisi ' + Math.round(rasio * 100)
+      + '% (' + angkaID(terisi.length) + '/' + angkaID(isi.length) + ' KK)</span>'
+    : '';
   var ket = terisi.length === isi.length
     ? 'Seluruh ' + angkaID(isi.length) + ' rumah tangga menjawab.'
     : 'Terisi ' + angkaID(terisi.length) + ' dari ' + angkaID(isi.length)
       + ' rumah tangga. Persentase dihitung dari yang terisi saja.';
 
-  return '<div class="tabel-blok"><h3>' + aman(spek.judul) + '</h3>'
+  return '<div class="tabel-blok" data-judul="' + aman(spek.judul.toLowerCase()) + '">'
+    + '<div class="tabel-blok-kepala"><h3>' + aman(spek.judul) + '</h3>' + lencanaKurang + '</div>'
     + '<p class="tabel-ket">' + ket + '</p>'
     + '<div class="gulung"><table><thead><tr><th>' + aman(spek.judul) + '</th>'
-    + '<th class="angka">Rumah tangga</th><th class="angka">Persen</th><th></th></tr></thead>'
-    + '<tbody>' + barisTabel(pasangan, terisi.length) + '</tbody></table></div></div>';
+    + '<th class="angka">Rumah tangga</th><th class="angka">Persen</th>'
+    + '<th class="bilah-sel"><span class="sr">Proporsi</span></th></tr></thead>'
+    + '<tbody>' + barisTabel(pasangan, terisi.length, rasio < 0.5) + '</tbody></table></div></div>';
 }
 
 function tabelBansos(isi) {
@@ -741,26 +848,29 @@ function tabelBansos(isi) {
   });
   var belum = BANSOS.filter(function (b) { return ada.indexOf(b) === -1; });
 
-  return '<div class="tabel-blok"><h3>Bantuan sosial yang diterima</h3>'
+  return '<div class="tabel-blok" data-judul="bantuan sosial yang diterima pkh bpnt rastra cpp bpjs">'
+    + '<h3>Bantuan sosial yang diterima</h3>'
     + '<p class="tabel-ket">Satu rumah tangga dapat menerima lebih dari satu program, '
     + 'sehingga persentasenya tidak berjumlah 100 persen.'
     + (belum.length ? ' Program berikut tidak ditanyakan pada RW ini: '
         + aman(belum.map(function (b) { return b[1].split(' (')[0]; }).join(', ')) + '.' : '')
     + '</p>'
     + '<div class="gulung"><table><thead><tr><th>Program</th>'
-    + '<th class="angka">Penerima</th><th class="angka">Persen</th><th></th></tr></thead>'
+    + '<th class="angka">Penerima</th><th class="angka">Persen</th>'
+    + '<th class="bilah-sel"><span class="sr">Proporsi</span></th></tr></thead>'
     + '<tbody>' + barisTabel(pasangan, isi.length) + '</tbody></table></div></div>';
 }
 
-/** Daftar jujur: variabel apa yang ditanyakan pada RW ini, dan apa yang tidak. */
 function kelengkapan(isi) {
   var semua = TABEL.concat(BANSOS.map(function (b) { return { kolom: b[0], judul: b[1] }; }));
+  var adaCount = 0;
   var butir = semua.map(function (spek) {
     var ada = isi.some(function (d) { return (d[spek.kolom] || '') !== ''; });
-    return '<li><span class="tanda ' + (ada ? 'tanda-ada">v' : 'tanda-tidak">-') + '</span>'
-      + '<span>' + aman(spek.judul) + (ada ? '' : ' <em>(tidak ditanyakan)</em>') + '</span></li>';
+    if (ada) adaCount++;
+    return '<li><span class="tanda ' + (ada ? 'tanda-ada">' + ikon('check', true) : 'tanda-tidak">' + ikon('minus', true))
+      + '</span><span>' + aman(spek.judul) + (ada ? '' : ' <em>(tidak ditanyakan)</em>') + '</span></li>';
   }).join('');
-  return '<h2>Kelengkapan variabel</h2>'
+  return '<h2 id="bag-kelengkapan">Kelengkapan variabel (' + adaCount + '/' + semua.length + ')</h2>'
     + '<p>Instrumen pendataan berubah antar gelombang KKN, jadi tidak semua RW ditanyai hal '
     + 'yang sama. Daftar ini disajikan terbuka supaya perbandingan antar RW dilakukan dengan '
     + 'sadar, bukan sambil menduga.</p>'
@@ -775,29 +885,49 @@ function halamanRW(kode) {
   var punyaJiwa = isi.filter(function (x) { return x.jumlah_anggota; }).length;
   var berzona = isi.filter(function (d) { return d._zona; });
 
-  var kartu = '<div class="kartu"><span class="kartu-angka">' + angkaID(isi.length) + '</span>'
+  var pindahRW = '<div class="pindah-rw" aria-label="Pindah RW">'
+    + negara.rw.map(function (r) {
+        return '<a class="pil-tautan' + (r === kode ? ' aktif' : '') + '" href="#/rw/' + aman(r) + '">RW ' + aman(r) + '</a>';
+      }).join('')
+    + '</div>';
+
+  var kartu = '<div class="kartu"><div class="kartu-kepala"><span>Rumah Tangga</span><span class="kartu-ikon">' + ikon('home') + '</span></div>'
+    + '<span class="kartu-angka">' + angkaID(isi.length) + '</span>'
     + '<span class="kartu-label">kepala keluarga</span></div>';
   if (jiwa) {
-    kartu += '<div class="kartu"><span class="kartu-angka">' + angkaID(jiwa) + '</span>'
+    kartu += '<div class="kartu"><div class="kartu-kepala"><span>Penduduk</span><span class="kartu-ikon">' + ikon('users') + '</span></div>'
+      + '<span class="kartu-angka">' + angkaID(jiwa) + '</span>'
       + '<span class="kartu-label">jiwa tercatat</span></div>'
-      + '<div class="kartu"><span class="kartu-angka">'
-      + (jiwa / punyaJiwa).toFixed(2).replace('.', ',') + '</span>'
-      + '<span class="kartu-label">rata-rata jiwa per rumah tangga</span></div>';
+      + '<div class="kartu"><div class="kartu-kepala"><span>Rata-rata</span><span class="kartu-ikon">' + ikon('layers') + '</span></div>'
+      + '<span class="kartu-angka">' + (jiwa / punyaJiwa).toFixed(2).replace('.', ',') + '</span>'
+      + '<span class="kartu-label">jiwa per rumah tangga</span></div>';
   }
-  kartu += '<div class="kartu"><span class="kartu-angka">'
-    + aman(Object.keys(hitungPer(isi, 'gelombang_kkn')).sort().join(', '))
-    + '</span><span class="kartu-label">gelombang KKN pendata</span></div>';
+  var gelList = Object.keys(hitungPer(isi, 'gelombang_kkn')).sort();
+  kartu += '<div class="kartu"><div class="kartu-kepala"><span>Gelombang KKN</span><span class="kartu-ikon">' + ikon('book') + '</span></div>'
+    + '<div class="gelombang-deret">' + gelList.map(function (g) {
+        return '<span class="pil-gelombang">Gel. ' + aman(g) + '</span>';
+      }).join('') + '</div>'
+    + '<span class="kartu-label">gelombang KKN pendata</span></div>';
 
   var isiZona;
   if (berzona.length) {
     var h = hitungPer(berzona, '_zona');
     var pasangan = ZONA.map(function (z) { return [z.replace('Zona Ekonomi ', ''), h[z] || 0]; });
-    isiZona = '<h2>Sebaran zona ekonomi</h2>'
+    var bilahSegmen = '<div class="bilah-zona" aria-hidden="true">'
+      + pasangan.map(function (p, i) {
+          var kls = ['rendah', 'menengah', 'tinggi'][i];
+          var pct = (100 * p[1] / berzona.length).toFixed(1);
+          return '<span style="width:' + pct + '%;background:var(--zona-' + kls + ')" title="' + aman(p[0]) + ': ' + pct + '%"></span>';
+        }).join('')
+      + '</div>';
+    isiZona = '<div class="tabel-blok" id="bag-zona"><h2>Sebaran zona ekonomi</h2>'
       + '<p class="tabel-ket">Dihitung dari pekerjaan, pendidikan, dan daya listrik, '
       + 'memakai rubrik yang tersimpan di Google Sheets. Mengubah satu angka di rubrik '
       + 'langsung mengubah tabel ini.</p>'
+      + bilahSegmen
       + '<div class="gulung"><table><thead><tr><th>Zona</th>'
-      + '<th class="angka">Rumah tangga</th><th class="angka">Persen</th><th></th></tr></thead><tbody>'
+      + '<th class="angka">Rumah tangga</th><th class="angka">Persen</th>'
+      + '<th class="bilah-sel"><span class="sr">Proporsi</span></th></tr></thead><tbody>'
       + pasangan.map(function (p, i) {
           var kls = ['rendah', 'menengah', 'tinggi'][i];
           var lebar = 100 * p[1] / berzona.length;
@@ -807,56 +937,94 @@ function halamanRW(kode) {
             + '<td class="bilah-sel"><span class="bilah" style="--lebar:'
             + lebar.toFixed(1) + '%;background:var(--zona-' + kls + ')"></span></td></tr>';
         }).join('')
-      + '</tbody></table></div>';
+      + '</tbody></table></div></div>';
   } else {
-    isiZona = '<div class="catatan"><p><strong>RW ini ditampilkan tanpa zona ekonomi.</strong> '
+    isiZona = '<div class="catatan" id="bag-zona"><p><strong>RW ini ditampilkan tanpa zona ekonomi.</strong> '
       + 'Instrumen pendataannya tidak menanyakan daya listrik, salah satu dari tiga variabel '
       + 'pembentuk zona. Menggantinya dengan variabel lain akan menghasilkan angka yang '
       + 'terlihat sebanding padahal tidak, jadi sengaja tidak dilakukan.</p></div>';
   }
 
-  var tabel = TABEL.map(function (spek) { return tabelFrekuensi(isi, spek); }).join('')
-    + tabelBansos(isi);
+  var bagianTabel = [];
+  var tombolLoncat = [];
+  if (berzona.length) tombolLoncat.push('<button type="button" class="pil-tautan" data-gulir="bag-zona">Zona Ekonomi</button>');
 
-  return '<h1>RW ' + aman(kode) + '</h1>'
+  GRUP_RW.forEach(function (g) {
+    var htmlGrup = TABEL.filter(function (s) { return s.grup === g.kunci; })
+      .map(function (s) { return tabelFrekuensi(isi, s); }).join('');
+    if (g.kunci === 'bansos') htmlGrup += tabelBansos(isi);
+    if (htmlGrup) {
+      bagianTabel.push('<section class="seksi-rw" id="bag-' + g.kunci + '"><h2>' + aman(g.judul) + '</h2>' + htmlGrup + '</section>');
+      tombolLoncat.push('<button type="button" class="pil-tautan" data-gulir="bag-' + g.kunci + '">' + aman(g.judul) + '</button>');
+    }
+  });
+  tombolLoncat.push('<button type="button" class="pil-tautan" data-gulir="bag-kelengkapan">Kelengkapan</button>');
+
+  return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Data RW', tautan: '#/rw' }, { judul: 'RW ' + kode }])
+    + '<div class="kepala-halaman"><h1>RW ' + aman(kode) + '</h1>' + pindahRW + '</div>'
     + '<div class="kartu-baris">' + kartu + '</div>'
+    + '<div class="loncat-bar">'
+    + '<div class="loncat-bagian">' + tombolLoncat.join('') + '</div>'
+    + '<input type="search" class="cari-variabel" id="cari-variabel" placeholder="Cari variabel di RW ' + aman(kode) + '..." aria-label="Cari variabel">'
+    + '</div>'
     + isiZona
-    + '<h2>Gambaran rumah tangga</h2>'
-    + '<p>Tabel di bawah hanya menampilkan variabel yang memang ditanyakan pada RW ini. '
-    + 'Variabel yang tidak pernah ditanyakan tidak dimunculkan sebagai angka nol, karena '
-    + 'nol berarti sudah ditanya dan jawabannya nol.</p>'
-    + tabel
+    + '<p class="tabel-ket">Tabel di bawah hanya menampilkan variabel yang memang ditanyakan pada RW ini. '
+    + 'Variabel yang tidak pernah ditanyakan tidak dimunculkan sebagai angka nol.</p>'
+    + bagianTabel.join('')
     + kelengkapan(isi);
 }
 
-/* Halaman cakupan layanan jemput sampah.
- *
- * Peta dan tabel rutenya berasal dari berkas lokal, bukan dari Google Sheets, karena data
- * rute memang belum masuk ke Sheet. Konsekuensinya halaman ini tetap tampil penuh walau
- * Sheets sedang tidak terjangkau.
- *
- * Warna legenda di halaman WAJIB sama dengan warna pada gambar peta. Peta yang dipakai
- * adalah peta GIS resmi bersumber Dinas Lingkungan Hidup Kota Parepare, dengan tiga tingkat
- * frekuensi. Bila petanya diganti dan legendanya berbeda, ubah tetapan WARNA di bawah,
- * jangan biarkan halaman menjelaskan warna yang tidak ada di gambarnya.
- */
+// ---------------------------------------------------------------- wadah peta interaktif (Stage 5.2)
+
+function wadahPetaInteraktif(opsi) {
+  var w = opsi.lebar || 1800, h = opsi.tinggi || 1391;
+  return '<div class="ruang-peta">'
+    + '<div class="peta-panel" id="peta-panel">'
+    + '<div class="peta-alat">'
+    + '<div class="peta-alat-grup">'
+    + '<button type="button" class="tombol-peta" data-peta-aksi="besar" aria-label="Perbesar peta" title="Perbesar">' + ikon('zoomIn', true) + ' <span>Perbesar</span></button>'
+    + '<button type="button" class="tombol-peta" data-peta-aksi="kecil" aria-label="Perkecil peta" title="Perkecil">' + ikon('zoomOut', true) + '</button>'
+    + '<button type="button" class="tombol-peta" data-peta-aksi="ulang" aria-label="Atur ulang tampilan peta" title="Atur ulang">' + ikon('reset', true) + '</button>'
+    + '<button type="button" class="tombol-peta" data-peta-aksi="penuh" aria-label="Layar penuh" title="Layar penuh">' + ikon('expand', true) + '</button>'
+    + '</div>'
+    + '<a class="tombol-peta tombol-peta-unduh" href="' + aman(opsi.unduh) + '" download>'
+    + ikon('download', true) + ' Unduh Peta (' + aman(opsi.skala) + ')</a>'
+    + '</div>'
+    + '<div class="peta-kanvas" id="peta-kanvas">'
+    + '<img id="peta-gambar" src="' + aman(opsi.gambar) + '" width="' + w + '" height="' + h
+    + '" alt="' + aman(opsi.alt) + '">'
+    + '</div>'
+    + '<div class="peta-kaki">' + aman(opsi.keterangan)
+    + ' Gunakan tombol di atas atau geser gambar untuk memperbesar, atau '
+    + '<a href="' + aman(opsi.unduh) + '" target="_blank" rel="noopener">buka berkas penuh di tab baru</a>.'
+    + '</div></div>'
+    + '<aside class="peta-samping">' + opsi.samping + '</aside>'
+    + '</div>';
+}
+
+// ---------------------------------------------------------------- peta sampah, wilayah, batas, kerentanan
+
+function labelTipeCakupan(kode) {
+  if (kode === 'jalan') return 'Ruas Jalan';
+  if (kode === 'kawasan') return 'Kawasan Perumahan';
+  if (kode === 'jalan+kawasan') return 'Ruas Jalan & Kawasan';
+  return kode || '-';
+}
+
 function halamanSampah() {
   var c = KONFIG.cakupan;
   var r = negara.rute;
-
-  // Warna mengikuti legenda peta persis. Kalau petanya diganti dan warnanya berbeda,
-  // ubah di sini juga, jangan biarkan halaman menjelaskan warna yang tidak ada di gambar.
   var WARNA = { 'Setiap hari': '#7ac043', '2 hari sekali': '#f2e02e', '3 hari sekali': '#e8302a' };
 
   var kartu = '';
   if (r && r.per_frekuensi) {
     kartu = '<div class="kartu-baris">'
-      + '<div class="kartu"><span class="kartu-angka">' + angkaID(r.jumlah) + '</span>'
+      + '<div class="kartu"><div class="kartu-kepala"><span>Total Rute</span><span class="kartu-ikon">' + ikon('truck') + '</span></div>'
+      + '<span class="kartu-angka">' + angkaID(r.jumlah) + '</span>'
       + '<span class="kartu-label">rute terdata</span></div>'
       + r.per_frekuensi.map(function (f) {
           return '<div class="kartu"><span class="kartu-angka">' + angkaID(f.jumlah)
-            + '</span><span class="kartu-label">' + aman(f.label.toLowerCase())
-            + '</span></div>';
+            + '</span><span class="kartu-label">' + aman(f.label) + '</span></div>';
         }).join('')
       + '</div>';
   }
@@ -866,61 +1034,52 @@ function halamanSampah() {
         return '<li><span class="garis" style="background:' + WARNA[k] + '"></span>'
           + '<span>Rute pengangkutan <strong>' + aman(k.toLowerCase()) + '</strong></span></li>';
       }).join('')
-    + '<li><span class="petak"></span><span>Kawasan perumahan yang dilewati angkutan '
-    + 'sampah</span></li>'
-    + '<li><span class="garis garis-putus"></span><span>Batas administrasi kelurahan</span>'
-    + '</li></ul>';
+    + '<li><span class="petak"></span><span>Kawasan perumahan yang dilewati angkutan sampah</span></li>'
+    + '<li><span class="garis garis-putus"></span><span>Batas administrasi kelurahan</span></li></ul>';
+
+  var sumber = (r && r.sumber && r.sumber.length)
+    ? '<p class="tabel-ket">Skala 1:18.500. Sumber: ' + r.sumber.map(aman).join('; ') + '.</p>'
+    : '<p class="tabel-ket">Skala 1:18.500.</p>';
 
   var tabel = '';
   if (r && r.rute && r.rute.length) {
-    tabel = '<h2>Daftar rute</h2>'
-      + '<p class="tabel-ket">Frekuensi di tabel ini memakai istilah yang sama dengan '
-      + 'legenda peta.</p>'
-      + '<div class="gulung"><table><thead><tr>'
-      + '<th>Jalan atau kawasan</th><th>Penjemputan</th><th>Bentuk</th>'
+    var tombolFilter = '<div class="filter-baris">'
+      + '<button type="button" class="pil-tautan aktif" data-rute-filter="semua" aria-pressed="true">Semua (' + angkaID(r.rute.length) + ')</button>'
+      + (r.per_frekuensi ? r.per_frekuensi.map(function (f) {
+          return '<button type="button" class="pil-tautan" data-rute-filter="' + aman(f.label)
+            + '" aria-pressed="false">' + aman(f.label) + ' (' + angkaID(f.jumlah) + ')</button>';
+        }).join('') : '')
+      + '</div>';
+
+    tabel = '<h2>Daftar rute pengangkutan</h2>'
+      + '<p class="tabel-ket">Frekuensi di tabel ini memakai istilah yang sama dengan legenda peta.</p>'
+      + tombolFilter
+      + '<div class="gulung"><table id="tabel-rute"><thead><tr>'
+      + '<th>Jalan atau kawasan</th><th>Penjemputan</th><th>Bentuk cakupan</th>'
       + '</tr></thead><tbody>'
       + r.rute.map(function (d) {
           var w = WARNA[d.legenda] || 'transparent';
-          return '<tr><td>' + aman(d.jalan_cakupan) + '</td>'
-            + '<td><span class="titik" style="background:' + w + '"></span>'
-            + aman(d.legenda || d.frekuensi) + '</td>'
-            + '<td>' + aman(d.tipe_cakupan) + '</td></tr>';
+          var leg = d.legenda || d.frekuensi;
+          return '<tr data-frekuensi="' + aman(leg) + '"><td>' + aman(d.jalan_cakupan) + '</td>'
+            + '<td><span class="titik" style="background:' + w + '"></span>' + aman(leg) + '</td>'
+            + '<td>' + aman(labelTipeCakupan(d.tipe_cakupan)) + '</td></tr>';
         }).join('')
       + '</tbody></table></div>';
   }
 
-  var sumber = '';
-  if (r && r.sumber && r.sumber.length) {
-    sumber = '<p class="tabel-ket">Sumber peta: '
-      + r.sumber.map(function (s) { return aman(s); }).join('; ') + '.</p>';
-  }
-
-  return '<h1>Cakupan Layanan Jemput Sampah</h1>'
-
-    + '<div class="sambutan">'
-    + '<p>Peta di bawah menunjukkan jangkauan layanan jemput sampah di Kelurahan Lompoe. '
+  return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Peta Wilayah', tautan: '#/peta' }, { judul: 'Cakupan Layanan Sampah' }])
+    + '<h1>Cakupan Layanan Jemput Sampah</h1>'
+    + '<div class="sambutan"><p>Peta di bawah menunjukkan jangkauan layanan jemput sampah di Kelurahan Lompoe. '
     + 'Seluruh jalan di dalam batas kelurahan termasuk cakupan layanan; yang membedakan '
-    + 'adalah seberapa sering sampah dijemput.</p>'
-    + '</div>'
-
+    + 'adalah seberapa sering sampah dijemput.</p></div>'
     + kartu
-
-    + '<figure class="peta">'
-    + '<a href="' + aman(c.petaPenuh) + '" target="_blank" rel="noopener">'
-    + '<img src="' + aman(c.peta) + '" alt="Peta layanan angkutan sampah Kelurahan Lompoe '
-    + 'berskala 1 banding 18.500. Garis hijau menandai rute yang diangkut setiap hari, '
-    + 'kuning dua hari sekali, merah tiga hari sekali, dan petak kuning menandai kawasan '
-    + 'perumahan yang dilewati angkutan sampah." loading="lazy"></a>'
-    + '<figcaption>Peta Layanan Angkutan Sampah Kelurahan Lompoe, skala 1:18.500. '
-    + 'Ketuk gambar untuk melihat versi besar, atau '
-    + '<a href="' + aman(c.petaPenuh) + '" download>unduh petanya</a>.'
-    + '</figcaption></figure>'
-
-    + legenda
-
+    + wadahPetaInteraktif({
+        gambar: c.peta, unduh: c.petaPenuh, skala: '1:18.500', lebar: 1800, tinggi: 1274,
+        alt: 'Peta layanan angkutan sampah Kelurahan Lompoe berskala 1 banding 18.500.',
+        keterangan: 'Peta Layanan Angkutan Sampah Kelurahan Lompoe, skala 1:18.500.',
+        samping: legenda + sumber
+      })
     + tabel
-    + sumber
-
     + '<h2>Yang perlu diperhatikan</h2>'
     + '<div class="catatan">'
     + '<p>Peta ini menggambarkan <strong>rute pengangkutan</strong>, yaitu jalan yang '
@@ -928,56 +1087,53 @@ function halamanSampah() {
     + 'berada di garis rute umumnya tetap terlayani lewat titik kumpul terdekat.</p>'
     + '<p>Keadaan di lapangan dapat berubah, misalnya karena kendaraan sedang diperbaiki '
     + 'atau jalan tidak dapat dilalui. Peta menggambarkan jadwal yang seharusnya, bukan '
-    + 'jaminan harian.</p>'
-    + '</div>';
+    + 'jaminan harian.</p></div>';
 }
 
 function desimal(n, digit) {
   return Number(n).toFixed(digit == null ? 2 : digit).replace('.', ',');
 }
 
-/* Halaman induk Peta Wilayah, berisi dua peta yang menjawab pertanyaan berbeda. */
 function halamanPeta() {
-  var punyaKerentanan = !!(negara.kerentanan && negara.kerentanan.rw
-                           && negara.kerentanan.rw.length);
+  var punyaKerentanan = !!(negara.kerentanan && negara.kerentanan.rw && negara.kerentanan.rw.length);
+  var punyaBatas = !!(negara.batas && negara.batas.gambar);
+  var jumlah = 1 + (punyaKerentanan ? 1 : 0) + (punyaBatas ? 1 : 0);
+  var kataJumlah = jumlah === 3 ? 'Tiga' : (jumlah === 2 ? 'Dua' : 'Satu');
 
   var kartu = '<a class="kartu-peta" href="#/sampah">'
-    + '<img src="' + aman(KONFIG.cakupan.peta) + '" alt="Pratinjau peta layanan angkutan '
-    + 'sampah Kelurahan Lompoe" loading="lazy">'
-    + '<span class="kartu-peta-judul">Cakupan Layanan Sampah</span>'
-    + '<span class="kartu-peta-anak">Rute dan seberapa sering sampah dijemput</span></a>';
+    + '<div class="kartu-peta-bingkai"><img src="' + aman(KONFIG.cakupan.peta) + '" width="1800" height="1274" alt="Pratinjau peta layanan angkutan sampah Kelurahan Lompoe" loading="lazy"></div>'
+    + '<div class="kartu-peta-isi"><span class="kartu-peta-judul">Cakupan Layanan Sampah</span>'
+    + '<span class="kartu-peta-anak">Rute dan frekuensi penjemputan sampah rumah tangga</span>'
+    + '<div class="kartu-peta-meta"><span class="pil-status pil-status-hijau">Skala 1:18.500</span><span class="pil-status pil-status-netral">DLH Parepare</span></div></div></a>';
 
   if (punyaKerentanan) {
     var k = negara.kerentanan;
     kartu += '<a class="kartu-peta" href="#/kerentanan">'
-      + '<img src="' + aman(k.gambar) + '" alt="Pratinjau peta kerentanan wilayah per RW" '
-      + 'loading="lazy">'
-      + '<span class="kartu-peta-judul">Kerentanan Wilayah</span>'
-      + '<span class="kartu-peta-anak">Tingkat kerentanan iklim tiap RW</span></a>';
+      + '<div class="kartu-peta-bingkai"><img src="' + aman(k.gambar) + '" width="1800" height="1391" alt="Pratinjau peta kerentanan wilayah per RW" loading="lazy"></div>'
+      + '<div class="kartu-peta-isi"><span class="kartu-peta-judul">Kerentanan Wilayah</span>'
+      + '<span class="kartu-peta-anak">Tingkat kerentanan iklim (V) dan potensi dampak (PI) tiap RW</span>'
+      + '<div class="kartu-peta-meta"><span class="pil-status pil-status-hijau">Skala ' + aman(k.skala) + '</span><span class="pil-status pil-status-netral">SIDIK ' + angkaID(k.jumlah_rw) + ' RW</span></div></div></a>';
   }
 
-  if (negara.batas && negara.batas.gambar) {
+  if (punyaBatas) {
     kartu += '<a class="kartu-peta" href="#/batas-rw">'
-      + '<img src="' + aman(negara.batas.gambar) + '" alt="Pratinjau peta batas RW '
-      + 'Kelurahan Lompoe" loading="lazy">'
-      + '<span class="kartu-peta-judul">Batas RW</span>'
-      + '<span class="kartu-peta-anak">Pembagian wilayah kelurahan ke dalam RW</span></a>';
+      + '<div class="kartu-peta-bingkai"><img src="' + aman(negara.batas.gambar) + '" width="1800" height="1391" alt="Pratinjau peta batas RW Kelurahan Lompoe" loading="lazy"></div>'
+      + '<div class="kartu-peta-isi"><span class="kartu-peta-judul">Batas RW</span>'
+      + '<span class="kartu-peta-anak">Pembagian administratif Kelurahan Lompoe ke dalam 10 RW</span>'
+      + '<div class="kartu-peta-meta"><span class="pil-status pil-status-hijau">Skala ' + aman(negara.batas.skala) + '</span><span class="pil-status pil-status-netral">Ina-Geoportal</span></div></div></a>';
   }
 
-  return '<h1>Peta Wilayah</h1>'
+  return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Peta Wilayah' }])
+    + '<h1>Peta Wilayah</h1>'
     + '<div class="sambutan">'
-    + '<p>Dua peta berikut menjawab pertanyaan yang berbeda tentang Kelurahan Lompoe. '
-    + '<strong>Peta cakupan layanan sampah</strong> menjawab di mana sampah dijemput dan '
-    + 'seberapa sering. <strong>Peta kerentanan wilayah</strong> menjawab RW mana yang '
-    + 'paling rentan terhadap dampak perubahan iklim.</p>'
-    + '<p>Keduanya berdiri sendiri dan berasal dari sumber yang berbeda, jadi angkanya '
-    + 'tidak dapat dijumlahkan. Yang berguna adalah membacanya berdampingan.</p>'
-    + '</div>'
+    + '<p>' + kataJumlah + ' peta wilayah berikut menjawab pertanyaan yang berbeda tentang Kelurahan Lompoe. '
+    + '<strong>Peta cakupan layanan sampah</strong> menunjukkan rute dan jadwal penjemputan, '
+    + (punyaKerentanan ? '<strong>peta kerentanan wilayah</strong> memetakan tingkat kerentanan iklim tiap RW, ' : '')
+    + (punyaBatas ? 'dan <strong>peta batas RW</strong> menjadi acuan pembagian administratif seluruh peta lainnya.' : '')
+    + '</p><p>Masing-masing berasal dari sumber dan metode berbeda, sehingga angkanya tidak dapat dijumlahkan melainkan dibaca berdampingan.</p></div>'
     + '<div class="petak-peta">' + kartu + '</div>';
 }
 
-/* Halaman peta batas RW. Dasar bagi seluruh peta lain, sebab batas inilah yang dipakai
- * memotong wilayah pada peta kerentanan maupun peta risiko bencana. */
 function halamanBatasRW() {
   var b = negara.batas;
   if (!b || !b.gambar) {
@@ -986,55 +1142,32 @@ function halamanBatasRW() {
   }
 
   var kurang = b.jumlah_rw_kelurahan - b.rw_di_legenda;
-
-  return '<h1>' + aman(b.judul) + '</h1>'
-
-    + '<div class="sambutan">'
-    + '<p>Peta ini menunjukkan pembagian wilayah Kelurahan Lompoe ke dalam '
-    + angkaID(b.jumlah_rw_kelurahan) + ' rukun warga. Batas inilah yang dipakai memotong '
-    + 'wilayah pada peta kerentanan maupun peta risiko bencana, sehingga ketiganya dapat '
-    + 'dibaca berdampingan tanpa perlu menerka wilayah mana yang sedang dibicarakan.</p>'
-    + '</div>'
-
-    + '<figure class="peta">'
-    + '<a href="' + aman(b.unduh) + '" target="_blank" rel="noopener">'
-    + '<img src="' + aman(b.gambar) + '" alt="' + aman(b.judul) + ', skala '
-    + aman(b.skala) + '. Tiap RW diwarnai berbeda dan diberi label nomornya, di atas '
-    + 'citra satelit." loading="lazy"></a>'
-    + '<figcaption>' + aman(b.judul) + ', skala ' + aman(b.skala) + '. '
-    + 'Ketuk gambar untuk melihat versi besar, atau '
-    + '<a href="' + aman(b.unduh) + '" download>unduh petanya</a>.'
-    + '</figcaption></figure>'
-
+  var samping = '<h2>Keterangan peta</h2>'
+    + '<p class="tabel-ket">Skala peta <strong>' + aman(b.skala) + '</strong>. Mencakup '
+    + angkaID(b.jumlah_rw_kelurahan) + ' rukun warga di Kelurahan Lompoe.</p>'
     + (kurang > 0
-        ? '<div class="catatan"><p><strong>Satu kekurangan pada peta ini disampaikan '
-          + 'terbuka.</strong> Legendanya hanya mencantumkan ' + angkaID(b.rw_di_legenda)
-          + ' dari ' + angkaID(b.jumlah_rw_kelurahan) + ' RW, sedangkan wilayah dan label '
-          + 'RW yang tidak tercantum itu tetap tergambar pada peta. Jadi petanya utuh, '
-          + 'yang kurang hanya keterangan warnanya. Ini kekurangan pada berkas peta '
-          + 'aslinya, dan sebaiknya diperbaiki pada pemutakhiran berikutnya.</p></div>'
+        ? '<div class="catatan catatan-peringatan"><p><strong>Keterbukaan legenda:</strong> '
+          + 'Legenda pada gambar peta hanya mencantumkan ' + angkaID(b.rw_di_legenda) + ' dari '
+          + angkaID(b.jumlah_rw_kelurahan) + ' RW, sedangkan wilayah dan label seluruh RW tetap '
+          + 'tergambar utuh pada peta. Ini adalah kekurangan berkas sumber dan direkomendasikan '
+          + 'untuk dilengkapi pada pemutakhiran berikutnya.</p></div>'
         : '')
+    + '<p class="tabel-ket">Sumber: ' + b.sumber.map(aman).join('; ') + '.</p>'
+    + '<p class="kartu-tautan"><a href="#/peta">Lihat seluruh peta wilayah ' + ikon('arrowRight', true) + '</a></p>';
 
-    + '<p class="tabel-ket">Skala peta ' + aman(b.skala) + '. Sumber: '
-    + b.sumber.map(function (s) { return aman(s); }).join('; ') + '.</p>'
-
-    + '<p><a href="#/peta">Lihat seluruh peta wilayah</a></p>';
+  return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Peta Wilayah', tautan: '#/peta' }, { judul: 'Batas RW' }])
+    + '<h1>' + aman(b.judul) + '</h1>'
+    + '<div class="sambutan"><p>Peta ini menunjukkan pembagian wilayah Kelurahan Lompoe ke dalam '
+    + angkaID(b.jumlah_rw_kelurahan) + ' rukun warga. Batas inilah yang dipakai memotong '
+    + 'wilayah pada peta kerentanan maupun peta risiko bencana.</p></div>'
+    + wadahPetaInteraktif({
+        gambar: b.gambar, unduh: b.unduh, skala: b.skala, lebar: 1800, tinggi: 1391,
+        alt: b.judul + ', skala ' + b.skala + '. Tiap RW diwarnai berbeda dan diberi label nomornya di atas citra satelit.',
+        keterangan: b.judul + ', skala ' + b.skala + '.',
+        samping: samping
+      });
 }
 
-/* Halaman peta kerentanan wilayah berbasis SIDIK.
- *
- * SIDIK adalah survei TERPISAH dari pendataan SIDAK-EcoGreen, dan itu wajib dinyatakan
- * terbuka di halaman ini. Satuan analisisnya RW, sedangkan 102 rumah tangga yang disurvei
- * berkedudukan sebagai sampel. Menyamakannya dengan zona ekonomi rumah tangga adalah
- * kekeliruan yang paling mahal di proyek ini, sebab keduanya beda sumber, beda satuan,
- * dan beda cara hitung.
- */
-/**
- * Contoh RW yang peringkat V dan PI-nya paling jauh berbeda, DIHITUNG dari data.
- *
- * Sengaja tidak menyebut nomor RW secara tetap di dalam kode. Kalau angkanya kelak berubah,
- * kalimat ini ikut berubah sendiri alih-alih menjadi contoh yang diam-diam sudah salah.
- */
 function contohSelisih() {
   var rw = negara.kerentanan.rw, pilih = null, jauh = -1;
   rw.forEach(function (d) {
@@ -1049,13 +1182,40 @@ function contohSelisih() {
     + angkaID(pilih.peringkat_pi) + ' menurut potensi dampak.';
 }
 
+function bangunBarisKerentanan(k, warna) {
+  var daftar = k.rw.slice().sort(function (a, b) {
+    var mul = urutKerentanan.arah === 'asc' ? 1 : -1;
+    if (urutKerentanan.kunci === 'rw') return (Number(a.rw) - Number(b.rw)) * mul;
+    if (urutKerentanan.kunci === 'v') return (a.indeks_kerentanan - b.indeks_kerentanan) * mul;
+    return (a.indeks_potensi_dampak - b.indeks_potensi_dampak) * mul;
+  });
+
+  return daftar.map(function (d) {
+    var kode3 = String(d.rw);
+    while (kode3.length < 3) kode3 = '0' + kode3;
+    var adaSurvey = negara.rw.indexOf(kode3) !== -1;
+    var tautanKK = adaSurvey ? ' <a class="pil-tautan" href="#/rw/' + aman(kode3) + '">Data KK</a>' : '';
+    var selisih = Math.abs(d.peringkat_v - d.peringkat_pi);
+    var lencanaGeser = selisih >= 2
+      ? ' <span class="pil-status pil-status-kuning" title="Selisih peringkat V dan PI">#' + d.peringkat_v + ' V &rarr; #' + d.peringkat_pi + ' PI</span>'
+      : '';
+    return '<tr><td><strong>RW ' + aman(d.rw) + '</strong>' + tautanKK + lencanaGeser + '</td>'
+      + '<td class="angka">' + angkaID(d.n_sampel) + '</td>'
+      + '<td class="angka">' + desimal(d.indeks_kerentanan) + '</td>'
+      + '<td class="angka">' + angkaID(d.peringkat_v) + '</td>'
+      + '<td class="angka">' + desimal(d.indeks_potensi_dampak) + '</td>'
+      + '<td class="angka">' + angkaID(d.peringkat_pi) + '</td>'
+      + '<td><span class="label" style="background:' + aman(warna[d.kelas] || '#888')
+      + ';color:#14221d">' + aman(d.kelas) + '</span></td></tr>';
+  }).join('');
+}
+
 function halamanKerentanan() {
   var k = negara.kerentanan;
   if (!k || !k.rw || !k.rw.length) {
     return '<h1>Kerentanan Wilayah</h1>'
       + '<div class="catatan"><p>Data petanya belum dapat dimuat. Berkas '
-      + '<code>data/peta-kerentanan.json</code> tidak terbaca, jadi tidak ada yang bisa '
-      + 'ditampilkan. Sampaikan hal ini kepada pengelola data kelurahan apa adanya.</p></div>';
+      + '<code>data/peta-kerentanan.json</code> tidak terbaca.</p></div>';
   }
 
   var warna = {};
@@ -1069,65 +1229,51 @@ function halamanKerentanan() {
     + ['Tinggi', 'Sedang', 'Rendah'].map(function (n) {
         return '<div class="kartu"><span class="kartu-angka">'
           + angkaID(k.sebaran_kelas[n] || 0) + '</span>'
-          + '<span class="kartu-label">RW kerentanan ' + aman(n.toLowerCase())
-          + '</span></div>';
+          + '<span class="kartu-label">RW kerentanan ' + aman(n.toLowerCase()) + '</span></div>';
       }).join('')
     + '</div>';
 
   var legenda = '<h2>Cara membaca peta</h2>'
-    + '<p class="tabel-ket">Warna dan rentang angka berikut disalin dari legenda pada '
-    + 'gambar petanya, jadi keduanya tidak mungkin berbeda.</p>'
+    + '<p class="tabel-ket">Warna dan rentang angka disalin langsung dari legenda gambar peta.</p>'
     + '<ul class="legenda">'
     + k.legenda.map(function (l) {
         return '<li><span class="kotak" style="background:' + aman(l.warna) + '"></span>'
           + '<span>Kerentanan <strong>' + aman(l.label.toLowerCase()) + '</strong>, indeks '
           + aman(l.rentang) + '</span></li>';
       }).join('')
-    + '</ul>';
+    + '</ul>'
+    + '<p class="tabel-ket">Skala peta ' + aman(k.skala) + '. Sumber: ' + k.sumber.map(aman).join('; ') + '.</p>';
 
-  var baris = k.rw.map(function (d) {
-    return '<tr><td>RW ' + aman(d.rw) + '</td>'
-      + '<td class="angka">' + angkaID(d.n_sampel) + '</td>'
-      + '<td class="angka">' + desimal(d.indeks_kerentanan) + '</td>'
-      + '<td class="angka">' + angkaID(d.peringkat_v) + '</td>'
-      + '<td class="angka">' + desimal(d.indeks_potensi_dampak) + '</td>'
-      + '<td class="angka">' + angkaID(d.peringkat_pi) + '</td>'
-      + '<td><span class="label" style="background:' + aman(warna[d.kelas] || '#888')
-      + ';color:#1c2b26">' + aman(d.kelas) + '</span></td></tr>';
-  }).join('');
+  var sortAttr = function (kunci) {
+    if (urutKerentanan.kunci !== kunci) return 'none';
+    return urutKerentanan.arah === 'asc' ? 'ascending' : 'descending';
+  };
 
   var tabel = '<h2>Indeks tiap RW</h2>'
-    + '<p class="tabel-ket">Diurutkan dari indeks potensi dampak tertinggi. Angka pada '
-    + 'tabel ini dibaca langsung dari berkas hasil perhitungan, bukan diketik ulang.</p>'
-    + '<div class="gulung"><table><thead><tr>'
-    + '<th>Wilayah</th><th class="angka">Sampel</th>'
-    + '<th class="angka">Kerentanan (V)</th><th class="angka">Peringkat V</th>'
-    + '<th class="angka">Potensi dampak (PI)</th><th class="angka">Peringkat PI</th>'
-    + '<th>Kelas</th></tr></thead><tbody>' + baris + '</tbody></table></div>';
+    + '<p class="tabel-ket">Klik judul kolom Wilayah, Kerentanan (V), atau Potensi dampak (PI) untuk mengurutkan. '
+    + 'RW yang sudah memiliki sensus rumah tangga ditautkan langsung ke halaman Data KK.</p>'
+    + '<div class="gulung"><table class="tabel-lebar" id="tabel-kerentanan"><thead><tr>'
+    + '<th aria-sort="' + sortAttr('rw') + '"><button type="button" class="tombol-urut" data-urut="rw">Wilayah &#8597;</button></th>'
+    + '<th class="angka">Sampel</th>'
+    + '<th class="angka" aria-sort="' + sortAttr('v') + '"><button type="button" class="tombol-urut" data-urut="v">Kerentanan (V) &#8597;</button></th>'
+    + '<th class="angka">Peringkat V</th>'
+    + '<th class="angka" aria-sort="' + sortAttr('pi') + '"><button type="button" class="tombol-urut" data-urut="pi">Potensi dampak (PI) &#8597;</button></th>'
+    + '<th class="angka">Peringkat PI</th>'
+    + '<th>Kelas</th></tr></thead><tbody id="isi-kerentanan">' + bangunBarisKerentanan(k, warna) + '</tbody></table></div>';
 
-  return '<h1>' + aman(k.judul) + '</h1>'
-
-    + '<div class="sambutan">'
-    + '<p>Peta ini menunjukkan tingkat kerentanan tiap RW di Kelurahan Lompoe terhadap '
+  return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Peta Wilayah', tautan: '#/peta' }, { judul: 'Kerentanan Wilayah' }])
+    + '<h1>' + aman(k.judul) + '</h1>'
+    + '<div class="sambutan"><p>Peta ini menunjukkan tingkat kerentanan tiap RW di Kelurahan Lompoe terhadap '
     + 'dampak perubahan iklim. Warna yang lebih merah berarti kerentanannya lebih tinggi. '
-    + 'Penilaian dilakukan pada satuan <strong>RW</strong>, bukan per rumah tangga.</p>'
-    + '</div>'
-
+    + 'Penilaian dilakukan pada satuan <strong>RW</strong>, bukan per rumah tangga.</p></div>'
     + kartu
-
-    + '<figure class="peta">'
-    + '<a href="' + aman(k.unduh) + '" target="_blank" rel="noopener">'
-    + '<img src="' + aman(k.gambar) + '" alt="' + aman(k.judul) + ' di Kelurahan Lompoe, '
-    + 'skala ' + aman(k.skala) + '. Tiap RW diwarnai menurut kelas kerentanannya, hijau '
-    + 'untuk rendah, kuning untuk sedang, dan merah untuk tinggi." loading="lazy"></a>'
-    + '<figcaption>' + aman(k.judul) + ', skala ' + aman(k.skala) + '. '
-    + 'Ketuk gambar untuk melihat versi besar, atau '
-    + '<a href="' + aman(k.unduh) + '" download>unduh petanya</a>.'
-    + '</figcaption></figure>'
-
-    + legenda
+    + wadahPetaInteraktif({
+        gambar: k.gambar, unduh: k.unduh, skala: k.skala, lebar: 1800, tinggi: 1391,
+        alt: k.judul + ' di Kelurahan Lompoe, skala ' + k.skala + '.',
+        keterangan: k.judul + ', skala ' + k.skala + '.',
+        samping: legenda
+      })
     + tabel
-
     + '<h2>Dua angka yang perlu dibaca bersama</h2>'
     + '<div class="catatan">'
     + '<p><strong>V adalah kerentanan wilayah itu sendiri</strong>, disusun dari seberapa '
@@ -1136,63 +1282,36 @@ function halamanKerentanan() {
     + 'wilayah itu terpapar. Pewarnaan peta memakai PI.</p>'
     + '<p>Keduanya tidak selalu searah, dan perbedaannya bermakna. ' + contohSelisih() + ' '
     + 'Membaca satu angka saja akan menghilangkan nuansa itu, karena itu keduanya '
-    + 'disajikan berdampingan pada tabel di atas.</p>'
-    + '</div>'
-
+    + 'disajikan berdampingan pada tabel di atas.</p></div>'
     + '<h2>Yang perlu diperhatikan</h2>'
     + '<div class="catatan">'
-    + '<p><strong>Peta ini berasal dari survei yang berbeda dengan pendataan '
-    + 'SIDAK-EcoGreen.</strong> Angkanya dihitung dari survei kerentanan iklim terhadap '
-    + angkaID(k.jumlah_sampel) + ' rumah tangga yang tersebar di ' + angkaID(k.jumlah_rw)
-    + ' RW, dan rumah tangga itu berkedudukan sebagai <strong>sampel</strong>, bukan '
-    + 'sensus. Karena itu angkanya menggambarkan wilayah, bukan rumah tertentu.</p>'
-    + '<p><strong>Kerentanan wilayah bukan zona ekonomi.</strong> Zona ekonomi pada halaman '
-    + 'tiap RW dihitung per rumah tangga dari pekerjaan, pendidikan, dan daya listrik. '
-    + 'Kerentanan pada halaman ini dihitung per RW dari keterpaparan, kepekaan, dan '
-    + 'kapasitas adaptasi. Keduanya menjawab pertanyaan berbeda dan tidak dapat '
-    + 'dibandingkan langsung maupun dijumlahkan.</p>'
-    + '<p><strong>Kelas adalah pembagian, bukan batas alam.</strong> RW yang nilainya '
-    + 'berdekatan dengan ambang dapat berpindah kelas hanya karena selisih kecil, jadi '
-    + 'perhatikan angkanya, bukan hanya warnanya.</p>'
-    + '</div>'
-
-    + '<p class="tabel-ket">Skala peta ' + aman(k.skala) + '. Sumber: '
-    + k.sumber.map(function (s) { return aman(s); }).join('; ') + '.</p>'
-
+    + '<p><strong>Peta ini berasal dari survei yang berbeda dengan pendataan SIDAK-EcoGreen.</strong> '
+    + 'Angkanya dihitung dari survei kerentanan iklim terhadap ' + angkaID(k.jumlah_sampel)
+    + ' rumah tangga yang tersebar di ' + angkaID(k.jumlah_rw)
+    + ' RW sebagai <strong>sampel</strong>, bukan sensus.</p>'
+    + '<p><strong>Kerentanan wilayah bukan zona ekonomi.</strong> Zona ekonomi dihitung per rumah tangga '
+    + 'dari pekerjaan, pendidikan, dan daya listrik. Kerentanan pada halaman ini dihitung per RW dari '
+    + 'keterpaparan, kepekaan, dan kapasitas adaptasi. Keduanya tidak dapat dibandingkan langsung maupun dijumlahkan.</p>'
+    + '<p><strong>Kelas adalah pembagian, bukan batas alam.</strong> RW yang nilainya berdekatan dengan '
+    + 'ambang dapat berpindah kelas karena selisih kecil, jadi perhatikan angkanya.</p></div>'
     + '<p><a href="#/peta">Lihat seluruh peta wilayah</a></p>';
 }
 
-/* Halaman peta risiko bencana.
- *
- * Seluruh isinya berasal dari data/peta-bencana.json yang disiapkan
- * build_situs_sidakeco.py dari berkas asli di 08_Aset/peta_bencana. Judul, urutan menu,
- * legenda, dan daftar sumber TIDAK ditulis di sini, supaya halaman tidak pernah
- * menjelaskan legenda yang tidak ada di gambarnya.
- *
- * Tiga hal yang wajib tetap dinyatakan terbuka di halaman ini:
- *   1. Sumbernya model nasional INARISK BNPB, BUKAN survei lapangan tim KKN.
- *   2. Satu lembar berjudul "kerentanan", bukan "risiko". Keduanya tidak satu sumbu.
- *   3. Peta ini BUKAN indeks kerentanan iklim SIDIK. Beda sumber, beda cara hitung.
- *      Menyamakan keduanya persis kesalahan yang paling mahal di proyek ini.
- */
+// ---------------------------------------------------------------- peta risiko bencana (Stage 6)
+
 function bencanaBelumSiap() {
   return '<h1>Peta Risiko Bencana</h1>'
     + '<div class="catatan"><p>Daftar petanya belum dapat dimuat. Berkas '
-    + '<code>data/peta-bencana.json</code> tidak terbaca, jadi tidak ada peta yang bisa '
-    + 'ditampilkan. Sampaikan hal ini kepada pengelola data kelurahan apa adanya.</p></div>';
+    + '<code>data/peta-bencana.json</code> tidak terbaca.</p></div>';
 }
 
 function legendaBencana() {
   var b = negara.bencana;
-  // Legenda pada peta tersusun Tinggi di atas, Rendah di bawah. Gradien CSS "to top"
-  // dibaca dari bawah, jadi urutannya dibalik dulu supaya bilahnya sama dengan gambarnya.
   var dariBawah = b.legenda.map(function (l) { return l.warna; }).slice().reverse();
   return '<h2>Cara membaca peta</h2>'
-    + '<p class="tabel-ket">Warna berikut disalin dari legenda pada gambar petanya, jadi '
-    + 'keduanya tidak mungkin berbeda.</p>'
+    + '<p class="tabel-ket">Warna berikut disalin dari legenda pada gambar petanya.</p>'
     + '<div class="tangga">'
-    + '<span class="tangga-bilah" style="--tangga:linear-gradient(to top, '
-    + dariBawah.join(', ') + ')"></span>'
+    + '<span class="tangga-bilah" style="--tangga:linear-gradient(to top, ' + dariBawah.join(', ') + ')"></span>'
     + '<ul class="tangga-label">'
     + b.legenda.map(function (l) {
         return '<li><span class="kotak" style="background:' + aman(l.warna) + '"></span>'
@@ -1200,34 +1319,27 @@ function legendaBencana() {
       }).join('')
     + '</ul></div>'
     + '<ul class="legenda">'
-    + '<li><span class="garis" style="background:#ff4df0"></span>'
-    + '<span>Batas RW Kelurahan Lompoe</span></li>'
-    + '<li><span class="garis" style="background:#8b1a1a"></span>'
-    + '<span>Batas wilayah administrasi desa atau kelurahan</span></li>'
+    + '<li><span class="garis" style="background:#ff4df0"></span><span>Batas RW Kelurahan Lompoe</span></li>'
+    + '<li><span class="garis" style="background:#8b1a1a"></span><span>Batas wilayah administrasi desa atau kelurahan</span></li>'
     + '</ul>';
 }
 
 function sumberBencana() {
   var b = negara.bencana;
   return '<p class="tabel-ket">Skala peta ' + aman(b.skala) + '. Sumber: '
-    + b.sumber.map(function (s) { return aman(s); }).join('; ') + '.</p>';
+    + b.sumber.map(aman).join('; ') + '.</p>';
 }
 
-/** Catatan kejujuran yang tampil di halaman induk maupun tiap lembar peta. */
 function catatanBencana() {
   return '<div class="catatan">'
     + '<p><strong>Peta ini berasal dari model nasional, bukan dari survei lapangan.</strong> '
     + 'Tingkatannya dihitung INARISK milik Badan Nasional Penanggulangan Bencana untuk '
-    + 'seluruh Indonesia, lalu dipotong mengikuti batas Kelurahan Lompoe. Karena itu peta '
-    + 'ini berguna untuk melihat gambaran umum, bukan untuk memastikan keadaan satu rumah '
-    + 'atau satu ruas jalan tertentu.</p>'
-    + '<p><strong>Peta ini bukan peta kerentanan wilayah.</strong> Keduanya menjawab '
-    + 'pertanyaan berbeda dengan cara berbeda: peta di halaman ini berasal dari model '
-    + 'nasional, sedangkan kerentanan wilayah dihitung dari wawancara rumah tangga di '
-    + 'lapangan. Angkanya tidak dapat dibandingkan langsung, dan tidak boleh dijumlahkan.'
+    + 'seluruh Indonesia, lalu dipotong mengikuti batas Kelurahan Lompoe.</p>'
+    + '<p><strong>Peta ini bukan peta kerentanan wilayah.</strong> Peta di halaman ini berasal dari model '
+    + 'nasional, sedangkan kerentanan wilayah dihitung dari wawancara rumah tangga di lapangan. '
+    + 'Angkanya tidak dapat dibandingkan langsung, dan tidak boleh dijumlahkan.'
     + (negara.kerentanan && negara.kerentanan.rw && negara.kerentanan.rw.length
-        ? ' Peta kerentanan wilayah ada di <a href="#/kerentanan">halaman tersendiri</a>.'
-        : '')
+        ? ' Peta kerentanan wilayah ada di <a href="#/kerentanan">halaman tersendiri</a>.' : '')
     + '</p></div>';
 }
 
@@ -1236,44 +1348,36 @@ function halamanBencana() {
   if (!b || !b.peta || !b.peta.length) return bencanaBelumSiap();
 
   var kartu = b.peta.map(function (p) {
+    var klsPil = p.jenis === 'kerentanan' ? 'pil-status-kuning' : 'pil-status-merah';
+    var teksPil = p.jenis === 'kerentanan' ? 'Kerentanan' : 'Risiko Bencana';
     return '<a class="kartu-peta" href="#/bencana/' + aman(p.slug) + '">'
-      + '<img src="' + aman(p.gambar) + '" alt="Pratinjau ' + aman(p.judul)
-      + ' di Kelurahan Lompoe" loading="lazy">'
-      + '<span class="kartu-peta-judul">' + aman(p.menu) + '</span>'
-      + '<span class="kartu-peta-anak">' + aman(p.judul) + '</span></a>';
+      + '<div class="kartu-peta-bingkai"><img src="' + aman(p.gambar) + '" width="1800" height="1391" alt="Pratinjau ' + aman(p.judul) + ' di Kelurahan Lompoe" loading="lazy"></div>'
+      + '<div class="kartu-peta-isi"><span class="kartu-peta-judul">' + aman(p.menu) + '</span>'
+      + '<span class="kartu-peta-anak">' + aman(p.judul) + '</span>'
+      + '<div class="kartu-peta-meta"><span class="pil-status ' + klsPil + '">' + teksPil + '</span>'
+      + '<span class="pil-status pil-status-netral">Skala ' + aman(b.skala) + '</span></div></div></a>';
   }).join('');
 
-  // Beda "risiko" dan "kerentanan" disebut hanya bila memang ada keduanya di daftar,
-  // supaya halaman tidak menjelaskan pembedaan yang tidak tampak di petanya.
   var jenis = {};
   b.peta.forEach(function (p) { jenis[p.jenis] = (jenis[p.jenis] || 0) + 1; });
   var catatanJenis = '';
   if (Object.keys(jenis).length > 1) {
     var namaKerentanan = b.peta.filter(function (p) { return p.jenis === 'kerentanan'; })
       .map(function (p) { return p.menu.toLowerCase(); }).join(', ');
-    catatanJenis = '<div class="catatan"><p><strong>Satu lembar mengukur hal yang sedikit '
+    catatanJenis = '<div class="catatan catatan-peringatan"><p><strong>Satu lembar mengukur hal yang sedikit '
       + 'berbeda.</strong> Sebagian besar peta di sini menggambarkan <em>risiko bencana</em>, '
       + 'sedangkan lembar ' + aman(namaKerentanan) + ' menggambarkan <em>kerentanan</em>. '
-      + 'Risiko memperhitungkan seberapa besar ancamannya, kerentanan memperhitungkan '
-      + 'seberapa siap wilayahnya menghadapi. Keduanya sengaja tidak digabung jadi satu '
-      + 'angka.</p></div>';
+      + 'Risiko memperhitungkan besarnya ancaman, kerentanan memperhitungkan kesiapan wilayah.</p></div>';
   }
 
-  return '<h1>Peta Risiko Bencana</h1>'
-
+  return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Peta Risiko Bencana' }])
+    + '<h1>Peta Risiko Bencana</h1>'
     + '<div class="sambutan">'
     + '<p>Kelurahan Lompoe dipetakan menurut ' + angkaID(b.peta.length) + ' jenis ancaman '
-    + 'bencana. Setiap lembar memakai batas RW yang sama, sehingga dapat dibandingkan satu '
-    + 'sama lain, dan seluruhnya berskala ' + aman(b.skala) + '.</p>'
-    + '<p>Pilih salah satu peta di bawah untuk melihat versi besarnya beserta keterangan '
-    + 'dan tautan unduhan.</p>'
-    + '</div>'
-
+    + 'bencana berskala ' + aman(b.skala) + ' dengan batas RW yang sama. Pilih salah satu peta '
+    + 'di bawah untuk melihat tampilan zoom interaktif dan tautan unduhan resolusi penuh.</p></div>'
     + '<div class="petak-peta">' + kartu + '</div>'
-
-    + catatanJenis
-    + catatanBencana()
-    + sumberBencana();
+    + catatanJenis + catatanBencana() + sumberBencana();
 }
 
 function halamanBencanaSatu(slug) {
@@ -1289,37 +1393,156 @@ function halamanBencanaSatu(slug) {
   }
 
   var kataJenis = p.jenis === 'kerentanan' ? 'kerentanan' : 'risiko';
+  var klsPil = p.jenis === 'kerentanan' ? 'pil-status-kuning' : 'pil-status-merah';
+  var pindahBahaya = '<div class="pindah-rw" aria-label="Pilih jenis bahaya">'
+    + b.peta.map(function (x) {
+        return '<a class="pil-tautan' + (x.slug === slug ? ' aktif' : '') + '" href="#/bencana/' + aman(x.slug) + '">' + aman(x.menu) + '</a>';
+      }).join('')
+    + '</div>';
 
-  return '<h1>' + aman(p.judul) + '</h1>'
-
-    // Tingkatannya digambar sebagai gradasi warna yang menerus, sedangkan batas RW cuma
-    // garis yang ditumpangkan di atasnya. Menyebutnya "dirinci per RW" akan menjanjikan
-    // ketelitian yang tidak dimiliki petanya.
+  return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Peta Risiko Bencana', tautan: '#/bencana' }, { judul: p.menu }])
+    + '<div class="kepala-halaman"><h1>' + aman(p.judul) + '</h1>'
+    + '<span class="pil-status ' + klsPil + '">' + (p.jenis === 'kerentanan' ? 'Kerentanan' : 'Risiko Bencana') + '</span></div>'
+    + '<div class="loncat-bar">' + pindahBahaya + '</div>'
     + '<div class="sambutan"><p>Peta ini menunjukkan tingkat ' + aman(kataJenis) + ' '
     + aman(p.menu.toLowerCase()) + ' di Kelurahan Lompoe, Kecamatan Bacukiki, Kota '
-    + 'Parepare, beserta batas tiap RW. Tingkatannya digambar sebagai gradasi warna yang '
-    + 'menerus, dari hijau untuk yang terendah sampai merah untuk yang tertinggi.</p></div>'
-
-    + '<figure class="peta">'
-    + '<a href="' + aman(p.unduh) + '" target="_blank" rel="noopener">'
-    + '<img src="' + aman(p.gambar) + '" alt="' + aman(p.judul) + ' di Kelurahan Lompoe, '
-    + 'skala ' + aman(b.skala) + '. Tingkatannya digambar sebagai gradasi warna, hijau '
-    + 'untuk rendah sampai merah untuk tinggi, dengan garis batas tiap RW di atasnya." '
-    + 'loading="lazy"></a>'
-    + '<figcaption>' + aman(p.judul) + ', skala ' + aman(b.skala) + '. '
-    + 'Ketuk gambar untuk melihat versi besar, atau '
-    + '<a href="' + aman(p.unduh) + '" download>unduh petanya</a>.'
-    + '</figcaption></figure>'
-
-    + legendaBencana()
-    + sumberBencana()
+    + 'Parepare, beserta batas tiap RW dalam gradasi warna menerus dari hijau (rendah) hingga merah (tinggi).</p></div>'
+    + wadahPetaInteraktif({
+        gambar: p.gambar, unduh: p.unduh, skala: b.skala, lebar: 1800, tinggi: 1391,
+        alt: p.judul + ' di Kelurahan Lompoe, skala ' + b.skala + '.',
+        keterangan: p.judul + ', skala ' + b.skala + '.',
+        samping: legendaBencana() + sumberBencana()
+      })
     + catatanBencana()
-
     + '<p><a href="#/bencana">Lihat seluruh peta risiko bencana</a></p>';
 }
 
-function halamanSederhana(judul, isi) {
-  return '<h1>' + aman(judul) + '</h1><div class="catatan"><p>' + isi + '</p></div>';
+// ---------------------------------------------------------------- interaksi halaman & Panzoom
+
+function bersihkanPanzoom() {
+  if (panzoomAktif && typeof panzoomAktif.destroy === 'function') {
+    try { panzoomAktif.destroy(); } catch (e) {}
+  }
+  panzoomAktif = null;
+}
+
+function pasangInteraksiHalaman() {
+  bersihkanPanzoom();
+  var hal = el('halaman');
+  if (!hal || typeof hal.querySelector !== 'function') return;
+
+  // 1. Panzoom pada ruang peta interaktif
+  var img = hal.querySelector('#peta-gambar');
+  var kanvas = hal.querySelector('#peta-kanvas');
+  var panel = hal.querySelector('#peta-panel');
+  if (img && kanvas && typeof window.Panzoom === 'function') {
+    panzoomAktif = window.Panzoom(img, { maxScale: 4, minScale: 1, contain: 'outside' });
+    kanvas.addEventListener('wheel', function (e) {
+      if (panzoomAktif && typeof panzoomAktif.zoomWithWheel === 'function') {
+        panzoomAktif.zoomWithWheel(e);
+      }
+    });
+  }
+  if (panel && typeof panel.querySelectorAll === 'function') {
+    var tombolPeta = panel.querySelectorAll('[data-peta-aksi]');
+    for (var i = 0; i < tombolPeta.length; i++) {
+      tombolPeta[i].addEventListener('click', function () {
+        var aksi = this.getAttribute('data-peta-aksi');
+        if (aksi === 'besar' && panzoomAktif) panzoomAktif.zoomIn();
+        else if (aksi === 'kecil' && panzoomAktif) panzoomAktif.zoomOut();
+        else if (aksi === 'ulang' && panzoomAktif) panzoomAktif.reset();
+        else if (aksi === 'penuh') panel.classList.toggle('layar-penuh');
+      });
+    }
+  }
+
+  // 2. Gulir halus pada tombol loncat bagian
+  var loncat = hal.querySelectorAll('[data-gulir]');
+  for (var j = 0; j < loncat.length; j++) {
+    loncat[j].addEventListener('click', function () {
+      var target = el(this.getAttribute('data-gulir'));
+      if (target && typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  // 3. Pencarian variabel di halaman RW
+  var cari = hal.querySelector('#cari-variabel');
+  if (cari) {
+    cari.addEventListener('input', function () {
+      var q = this.value.toLowerCase().trim();
+      var blok = hal.querySelectorAll('.tabel-blok[data-judul]');
+      for (var k = 0; k < blok.length; k++) {
+        var judul = blok[k].getAttribute('data-judul') || '';
+        blok[k].hidden = !!(q && judul.indexOf(q) === -1);
+      }
+    });
+  }
+
+  // 4. Filter frekuensi rute sampah
+  var fRute = hal.querySelectorAll('[data-rute-filter]');
+  if (fRute.length) {
+    for (var m = 0; m < fRute.length; m++) {
+      fRute[m].addEventListener('click', function () {
+        var pilih = this.getAttribute('data-rute-filter');
+        for (var x = 0; x < fRute.length; x++) {
+          var aktif = fRute[x] === this;
+          fRute[x].classList.toggle('aktif', aktif);
+          fRute[x].setAttribute('aria-pressed', aktif ? 'true' : 'false');
+        }
+        var baris = hal.querySelectorAll('#tabel-rute tbody tr');
+        for (var y = 0; y < baris.length; y++) {
+          var frek = baris[y].getAttribute('data-frekuensi');
+          baris[y].hidden = (pilih !== 'semua' && frek !== pilih);
+        }
+      });
+    }
+  }
+
+  // 5. Filter matriks instrumen metodologi
+  var fMat = hal.querySelectorAll('[data-matriks-filter]');
+  if (fMat.length) {
+    for (var n = 0; n < fMat.length; n++) {
+      fMat[n].addEventListener('click', function () {
+        var pilih = this.getAttribute('data-matriks-filter');
+        for (var x = 0; x < fMat.length; x++) {
+          var aktif = fMat[x] === this;
+          fMat[x].classList.toggle('aktif', aktif);
+          fMat[x].setAttribute('aria-pressed', aktif ? 'true' : 'false');
+        }
+        var baris = hal.querySelectorAll('#tabel-matriks tbody tr');
+        for (var y = 0; y < baris.length; y++) {
+          baris[y].hidden = (pilih === 'beda' && baris[y].getAttribute('data-beda') !== '1');
+        }
+      });
+    }
+  }
+
+  // 6. Pengurutan tabel SIDIK kerentanan
+  var tombolUrut = hal.querySelectorAll('[data-urut]');
+  if (tombolUrut.length && negara.kerentanan) {
+    for (var u = 0; u < tombolUrut.length; u++) {
+      tombolUrut[u].addEventListener('click', function () {
+        var k = this.getAttribute('data-urut');
+        if (urutKerentanan.kunci === k) {
+          urutKerentanan.arah = urutKerentanan.arah === 'desc' ? 'asc' : 'desc';
+        } else {
+          urutKerentanan.kunci = k;
+          urutKerentanan.arah = k === 'rw' ? 'asc' : 'desc';
+        }
+        var warna = {};
+        negara.kerentanan.legenda.forEach(function (l) { warna[l.label] = l.warna; });
+        var tbody = hal.querySelector('#isi-kerentanan');
+        if (tbody) tbody.innerHTML = bangunBarisKerentanan(negara.kerentanan, warna);
+        var ths = hal.querySelectorAll('#tabel-kerentanan thead th[aria-sort]');
+        for (var t = 0; t < ths.length; t++) ths[t].setAttribute('aria-sort', 'none');
+        if (this.parentNode) {
+          this.parentNode.setAttribute('aria-sort', urutKerentanan.arah === 'asc' ? 'ascending' : 'descending');
+        }
+      });
+    }
+  }
 }
 
 function gambar() {
@@ -1338,12 +1561,11 @@ function gambar() {
   else if (bagian[0] === 'metodologi') isi = halamanMetodologi();
   else { isi = beranda(); jalur = ''; }
 
-  // Jalur utuh dikirim ke menu, bukan potongan pertamanya saja, supaya sub-menu tahu
-  // lembar mana yang sedang dibuka. Untuk halaman tanpa anak, keduanya bernilai sama.
   susunMenu(jalur);
   el('halaman').innerHTML = isi;
   el('halaman').hidden = false;
   el('memuat').hidden = true;
+  pasangInteraksiHalaman();
   window.scrollTo(0, 0);
 }
 
@@ -1355,35 +1577,37 @@ function mulai() {
     var nav = el('navigasi');
     var buka = nav.classList.toggle('buka');
     tombol.setAttribute('aria-expanded', buka ? 'true' : 'false');
+    var lbl = el('label-tombol-menu');
+    if (lbl) lbl.textContent = buka ? 'Tutup menu' : 'Buka menu';
   });
   window.addEventListener('hashchange', function () {
     el('navigasi').classList.remove('buka');
     tombol.setAttribute('aria-expanded', 'false');
+    var lbl = el('label-tombol-menu');
+    if (lbl) lbl.textContent = 'Buka menu';
     gambar();
   });
 
-  // Pendengarnya dipasang pada wadah menu, bukan pada tiap tombol, karena isi menu
-  // ditulis ulang tiap kali halaman berganti. Pendengar pada tombolnya sendiri akan ikut
-  // terbuang setiap kali itu terjadi.
   el('daftar-menu').addEventListener('click', function (e) {
     var t = e.target;
     while (t && t !== this && !(t.getAttribute && t.getAttribute('data-sub'))) t = t.parentNode;
     if (!t || t === this) return;
     e.preventDefault();
-    var induk = t.parentNode.parentNode;                 // button -> span.induk -> li
+    var induk = t.parentNode.parentNode;
     var buka = induk.classList.contains('buka');
-    tutupSubMenu();                                      // hanya satu boleh terbuka
+    tutupSubMenu();
     if (!buka) {
       induk.classList.add('buka');
       t.setAttribute('aria-expanded', 'true');
     }
   });
 
-  // Dua jalan keluar yang wajib ada pada daftar turun mana pun: tekan Escape, atau klik
-  // di mana saja di luar menu. Tanpa keduanya, daftar yang terlanjur terbuka menutupi isi
-  // halaman dan pengunjung tidak punya cara jelas menutupnya.
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.keyCode === 27) tutupSubMenu();
+    if (e.key === 'Escape' || e.keyCode === 27) {
+      tutupSubMenu();
+      var panel = el('peta-panel');
+      if (panel && panel.classList) panel.classList.remove('layar-penuh');
+    }
   });
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -1394,13 +1618,8 @@ function mulai() {
     tutupSubMenu();
   });
 
-  // Tabel rute dimuat terpisah dan kegagalannya tidak menghentikan apa pun: halaman
-  // cakupan tetap menampilkan peta walau berkas rutenya belum ada.
-  fetch(KONFIG.cakupan.rute)
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .catch(function () { return null; })
-    .then(function (rute) { negara.rute = rute; });
-
+  // Semua berkas JSON pelengkap (termasuk rute sampah) ikut ditunggu bersama di Promise.all
+  // agar kunjungan langsung ke #/sampah tidak mengalami race condition.
   fetch(KONFIG.cadangan.info)
     .then(function (r) { return r.ok ? r.json() : null; })
     .catch(function () { return null; })
@@ -1409,12 +1628,10 @@ function mulai() {
       return Promise.all([
         ambil(KONFIG.gid.data, KONFIG.cadangan.data),
         ambil(KONFIG.gid.rubrik, KONFIG.cadangan.rubrik),
-        // Ikut ditunggu di sini, BUKAN dimuat lepas seperti tabel rute, karena menu
-        // dibangun dari daftar ini. Kalau dimuat lepas, sub-menu peta bencana kadang
-        // hilang pada muat pertama dan baru muncul setelah pindah halaman.
         ambilJSON(KONFIG.bencana),
         ambilJSON(KONFIG.kerentanan),
-        ambilJSON(KONFIG.batas)
+        ambilJSON(KONFIG.batas),
+        ambilJSON(KONFIG.cakupan.rute)
       ]);
     })
     .then(function (hasil) {
@@ -1423,6 +1640,7 @@ function mulai() {
       negara.bencana = hasil[2];
       negara.kerentanan = hasil[3];
       negara.batas = hasil[4];
+      negara.rute = hasil[5];
 
       var masalah = periksaData(d.kolom, d.data, rubrik);
       if (masalah.length) {
@@ -1449,10 +1667,14 @@ function mulai() {
         .filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
       negara.sumber = hasil[0].sumber;
 
-      if (hasil[0].sumber === 'cadangan') pitaCadangan(hasil[0].sebab);
-      else if (negara.info && negara.info.diambil) {
-        el('kaki-sumber').textContent = 'Sumber data: Google Sheets SIDAK-EcoGreen, dibaca langsung '
-          + 'saat halaman dibuka. Salinan cadangan tersimpan per ' + negara.info.diambil + '.';
+      if (hasil[0].sumber === 'cadangan') {
+        pitaCadangan(hasil[0].sebab);
+      } else {
+        perbaruiStatusHeader('langsung', 'Data langsung');
+        if (negara.info && negara.info.diambil) {
+          el('kaki-sumber').textContent = 'Sumber data: Google Sheets SIDAK-EcoGreen, dibaca langsung '
+            + 'saat halaman dibuka. Salinan cadangan tersimpan per ' + negara.info.diambil + '.';
+        }
       }
 
       if (skor.beda.length && window.console) {

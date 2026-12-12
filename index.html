@@ -4,23 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIDAK-EcoGreen Kelurahan Lompoe</title>
-<meta name="description" content="Data kondisi sosial ekonomi rumah tangga dan cakupan layanan sampah, Kelurahan Lompoe, Kecamatan Bacukiki, Kota Parepare.">
+<meta name="description" content="Data kondisi sosial ekonomi rumah tangga, cakupan layanan sampah, kerentanan wilayah, dan peta risiko bencana Kelurahan Lompoe, Kecamatan Bacukiki, Kota Parepare.">
+<link rel="preload" href="aset/font/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="aset/font/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="aset/gaya.css">
 </head>
 <body>
 
-<a class="lewati" href="#isi">Lewati ke isi</a>
+<a class="lewati" href="#isi">Lewati ke isi utama</a>
 
 <header class="kepala">
   <div class="bungkus kepala-isi">
-    <div class="merek">
-      <span class="merek-nama">SIDAK-EcoGreen</span>
-      <span class="merek-anak">Kelurahan Lompoe, Kecamatan Bacukiki, Kota Parepare</span>
+    <a class="merek-tautan" href="#/">
+      <span class="merek-lambang" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      </span>
+      <span class="merek">
+        <span class="merek-nama">SIDAK-EcoGreen</span>
+        <span class="merek-anak">Kelurahan Lompoe, Kecamatan Bacukiki, Kota Parepare</span>
+      </span>
+    </a>
+    <div class="kepala-kanan">
+      <span class="status-data" id="status-data" aria-live="polite">
+        <span class="status-titik" aria-hidden="true"></span>
+        <span class="status-teks">Menghubungkan data...</span>
+      </span>
+      <button class="tombol-menu" id="tombol-menu" type="button" aria-expanded="false" aria-controls="navigasi">
+        <span></span><span></span><span></span>
+        <span class="sr" id="label-tombol-menu">Buka menu</span>
+      </button>
     </div>
-    <button class="tombol-menu" id="tombol-menu" aria-expanded="false" aria-controls="navigasi">
-      <span></span><span></span><span></span>
-      <span class="sr">Buka menu</span>
-    </button>
   </div>
   <nav class="navigasi" id="navigasi" aria-label="Menu utama">
     <div class="bungkus">
@@ -36,40 +49,67 @@
 
 <main id="isi" class="bungkus">
 
-  <div class="memuat" id="memuat">
-    <div class="pemutar" aria-hidden="true"></div>
-    <p>Mengambil data terbaru dari Google Sheets...</p>
+  <div class="memuat" id="memuat" aria-busy="true" aria-label="Memuat data terbaru">
+    <div class="rangka-hero" aria-hidden="true">
+      <div class="rangka-baris rangka-kecil"></div>
+      <div class="rangka-baris rangka-judul"></div>
+      <div class="rangka-baris rangka-panjang"></div>
+      <div class="rangka-baris rangka-sedang"></div>
+    </div>
+    <div class="rangka-grid" aria-hidden="true">
+      <div class="rangka-kartu"></div>
+      <div class="rangka-kartu"></div>
+      <div class="rangka-kartu"></div>
+      <div class="rangka-kartu"></div>
+    </div>
+    <p class="memuat-teks">Mengambil data terbaru dari Google Sheets...</p>
   </div>
 
   <div id="halaman" hidden></div>
 
   <!-- Kegagalan ditampilkan terang-terangan, bukan disembunyikan jadi angka nol -->
   <div class="galat" id="galat" hidden role="alert">
-    <h2 id="galat-judul">Data tidak dapat ditampilkan</h2>
+    <div class="galat-kepala">
+      <span class="galat-ikon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </span>
+      <h2 id="galat-judul">Data tidak dapat ditampilkan</h2>
+    </div>
     <p id="galat-pesan"></p>
     <div id="galat-rinci"></div>
     <p class="galat-bantu">
       Sampaikan pesan di atas apa adanya kepada pengelola data kelurahan.
       Jangan menafsirkan sendiri angka yang tampil sebagian, karena bisa menyesatkan.
     </p>
+    <p class="galat-aksi">
+      <button type="button" class="tombol-sekunder" onclick="location.reload()">Muat Ulang Halaman</button>
+    </p>
   </div>
 
 </main>
 
 <footer class="kaki">
-  <div class="bungkus">
-    <p class="kaki-utama">
-      <strong>SIDAK-EcoGreen Kelurahan Lompoe</strong><br>
-      Sistem pendataan kondisi sosial ekonomi rumah tangga dan cakupan layanan sampah.
-    </p>
-    <p class="kaki-kecil" id="kaki-sumber">Sumber data: Google Sheets SIDAK-EcoGreen.</p>
-    <p class="kaki-kecil">
-      Disusun dalam rangka KKN Tematik Perubahan Iklim Gelombang 116 Universitas Hasanuddin,
-      melanjutkan pendataan Gelombang 115. Data ditampilkan tanpa nama, NIK, maupun alamat.
-    </p>
+  <div class="bungkus kaki-grid">
+    <div class="kaki-kolom">
+      <p class="kaki-utama">
+        <strong>SIDAK-EcoGreen Kelurahan Lompoe</strong><br>
+        Sistem informasi data sosial ekonomi rumah tangga, cakupan layanan sampah, kerentanan wilayah, dan peta risiko bencana.
+      </p>
+      <p class="kaki-kecil">
+        Disusun dalam rangka KKN Tematik Perubahan Iklim Gelombang 116 Universitas Hasanuddin,
+        melanjutkan pendataan Gelombang 115 bersama Pemerintah Kelurahan Lompoe.
+      </p>
+    </div>
+    <div class="kaki-kolom">
+      <p class="kaki-kecil" id="kaki-sumber">Sumber data: Google Sheets SIDAK-EcoGreen.</p>
+      <p class="kaki-kecil">
+        <strong>Perlindungan privasi:</strong> Data ditampilkan sebagai angka agregat dan kode anonim tanpa nama, NIK, nomor KK, maupun alamat warga.
+      </p>
+    </div>
   </div>
 </footer>
 
-<script src="aset/situs.js"></script>
+<script src="aset/vendor/panzoom.min.js" defer></script>
+<script src="aset/situs.js" defer></script>
 </body>
 </html>
