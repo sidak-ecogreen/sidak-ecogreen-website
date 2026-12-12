@@ -1,0 +1,18 @@
+# Safeguard K20: block non-site, test, documentation, and raw data files from Vercel upload
+.git
+.github
+.gitignore
+.gitattributes
+.vercel
+.vercel/
+README.md
+docs/
+tests/
+*.md
+*.xlsx
+*.docx
+*.pdf
+*.zip
+*.csv
+!data/cadangan-data.csv
+!data/cadangan-rubrik.csv

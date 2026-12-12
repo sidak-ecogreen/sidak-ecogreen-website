@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIDAK-EcoGreen Kelurahan Lompoe</title>
+<meta name="description" content="Data kondisi sosial ekonomi rumah tangga dan cakupan layanan sampah, Kelurahan Lompoe, Kecamatan Bacukiki, Kota Parepare.">
+<link rel="stylesheet" href="aset/gaya.css">
+</head>
+<body>
+
+<a class="lewati" href="#isi">Lewati ke isi</a>
+
+<header class="kepala">
+  <div class="bungkus kepala-isi">
+    <div class="merek">
+      <span class="merek-nama">SIDAK-EcoGreen</span>
+      <span class="merek-anak">Kelurahan Lompoe, Kecamatan Bacukiki, Kota Parepare</span>
+    </div>
+    <button class="tombol-menu" id="tombol-menu" aria-expanded="false" aria-controls="navigasi">
+      <span></span><span></span><span></span>
+      <span class="sr">Buka menu</span>
+    </button>
+  </div>
+  <nav class="navigasi" id="navigasi" aria-label="Menu utama">
+    <div class="bungkus">
+      <ul id="daftar-menu">
+        <li class="menu-muat">Memuat menu...</li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<!-- Ditampilkan hanya bila situs terpaksa memakai salinan cadangan -->
+<div class="pita-cadangan" id="pita-cadangan" hidden role="status"></div>
+
+<main id="isi" class="bungkus">
+
+  <div class="memuat" id="memuat">
+    <div class="pemutar" aria-hidden="true"></div>
+    <p>Mengambil data terbaru dari Google Sheets...</p>
+  </div>
+
+  <div id="halaman" hidden></div>
+
+  <!-- Kegagalan ditampilkan terang-terangan, bukan disembunyikan jadi angka nol -->
+  <div class="galat" id="galat" hidden role="alert">
+    <h2 id="galat-judul">Data tidak dapat ditampilkan</h2>
+    <p id="galat-pesan"></p>
+    <div id="galat-rinci"></div>
+    <p class="galat-bantu">
+      Sampaikan pesan di atas apa adanya kepada pengelola data kelurahan.
+      Jangan menafsirkan sendiri angka yang tampil sebagian, karena bisa menyesatkan.
+    </p>
+  </div>
+
+</main>
+
+<footer class="kaki">
+  <div class="bungkus">
+    <p class="kaki-utama">
+      <strong>SIDAK-EcoGreen Kelurahan Lompoe</strong><br>
+      Sistem pendataan kondisi sosial ekonomi rumah tangga dan cakupan layanan sampah.
+    </p>
+    <p class="kaki-kecil" id="kaki-sumber">Sumber data: Google Sheets SIDAK-EcoGreen.</p>
+    <p class="kaki-kecil">
+      Disusun dalam rangka KKN Tematik Perubahan Iklim Gelombang 116 Universitas Hasanuddin,
+      melanjutkan pendataan Gelombang 115. Data ditampilkan tanpa nama, NIK, maupun alamat.
+    </p>
+  </div>
+</footer>
+
+<script src="aset/situs.js"></script>
+</body>
+</html>

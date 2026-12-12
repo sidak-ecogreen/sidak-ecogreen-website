@@ -1,0 +1,127 @@
+{
+  "judul": "Peta Kerentanan Wilayah Berbasis SIDIK",
+  "skala": "1:25.000",
+  "gambar": "aset/kerentanan-wilayah.jpg",
+  "unduh": "unduh/Peta_Kerentanan_Wilayah_Lompoe.jpg",
+  "legenda": [
+    {
+      "label": "Tinggi",
+      "warna": "#ff6766",
+      "rentang": "41,25 sampai 47,55"
+    },
+    {
+      "label": "Sedang",
+      "warna": "#fffeab",
+      "rentang": "34,96 sampai 41,25"
+    },
+    {
+      "label": "Rendah",
+      "warna": "#abd1aa",
+      "rentang": "28,66 sampai 34,96"
+    }
+  ],
+  "sumber": [
+    "Ina-Geoportal, data batas wilayah",
+    "Data Kelurahan Lompoe, Kecamatan Bacukiki",
+    "Dinas Lingkungan Hidup Kota Parepare"
+  ],
+  "jumlah_rw": 10,
+  "jumlah_sampel": 102,
+  "sebaran_kelas": {
+    "Tinggi": 2,
+    "Sedang": 4,
+    "Rendah": 4
+  },
+  "rw": [
+    {
+      "rw": "1",
+      "n_sampel": 10,
+      "indeks_kerentanan": 39.04,
+      "peringkat_v": 1,
+      "indeks_potensi_dampak": 47.55,
+      "peringkat_pi": 1,
+      "kelas": "Tinggi"
+    },
+    {
+      "rw": "2",
+      "n_sampel": 10,
+      "indeks_kerentanan": 38.26,
+      "peringkat_v": 2,
+      "indeks_potensi_dampak": 46.56,
+      "peringkat_pi": 2,
+      "kelas": "Tinggi"
+    },
+    {
+      "rw": "6",
+      "n_sampel": 11,
+      "indeks_kerentanan": 33.62,
+      "peringkat_v": 4,
+      "indeks_potensi_dampak": 41.16,
+      "peringkat_pi": 3,
+      "kelas": "Sedang"
+    },
+    {
+      "rw": "8",
+      "n_sampel": 10,
+      "indeks_kerentanan": 32.0,
+      "peringkat_v": 5,
+      "indeks_potensi_dampak": 40.66,
+      "peringkat_pi": 4,
+      "kelas": "Sedang"
+    },
+    {
+      "rw": "7",
+      "n_sampel": 10,
+      "indeks_kerentanan": 25.2,
+      "peringkat_v": 7,
+      "indeks_potensi_dampak": 37.51,
+      "peringkat_pi": 5,
+      "kelas": "Sedang"
+    },
+    {
+      "rw": "3",
+      "n_sampel": 9,
+      "indeks_kerentanan": 33.79,
+      "peringkat_v": 3,
+      "indeks_potensi_dampak": 36.68,
+      "peringkat_pi": 6,
+      "kelas": "Sedang"
+    },
+    {
+      "rw": "10",
+      "n_sampel": 9,
+      "indeks_kerentanan": 24.8,
+      "peringkat_v": 8,
+      "indeks_potensi_dampak": 34.88,
+      "peringkat_pi": 7,
+      "kelas": "Rendah"
+    },
+    {
+      "rw": "5",
+      "n_sampel": 10,
+      "indeks_kerentanan": 22.6,
+      "peringkat_v": 9,
+      "indeks_potensi_dampak": 30.84,
+      "peringkat_pi": 8,
+      "kelas": "Rendah"
+    },
+    {
+      "rw": "9",
+      "n_sampel": 12,
+      "indeks_kerentanan": 22.53,
+      "peringkat_v": 10,
+      "indeks_potensi_dampak": 30.0,
+      "peringkat_pi": 9,
+      "kelas": "Rendah"
+    },
+    {
+      "rw": "4",
+      "n_sampel": 11,
+      "indeks_kerentanan": 25.51,
+      "peringkat_v": 6,
+      "indeks_potensi_dampak": 28.66,
+      "peringkat_pi": 10,
+      "kelas": "Rendah"
+    }
+  ]
+}

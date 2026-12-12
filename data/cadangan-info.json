@@ -1,0 +1,16 @@
+{
+  "diambil": "9 Agustus 2026 pukul 22.15 WITA",
+  "diambil_iso": "2026-08-09T22:15:02+08:00",
+  "baris": 271,
+  "kolom": 42,
+  "rw": [
+    "001",
+    "003"
+  ],
+  "zona": {
+    "Zona Ekonomi Menengah": 54,
+    "Zona Ekonomi Rendah": 63,
+    "Zona Ekonomi Tinggi": 10
+  },
+  "catatan": "Salinan cadangan, dipakai situs hanya bila Google Sheets tidak terjangkau. Perbarui dengan menjalankan 06_Skrip/build_situs_sidakeco.py"
+}

@@ -1,0 +1,40 @@
+# Vercel local link metadata
+.vercel
+.vercel/
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+*secret*
+
+# Raw spreadsheets, documents, and archives (PII protection guardrail)
+*.xlsx
+*.xls
+*.xlsm
+*.docx
+*.doc
+*.pdf
+*.zip
+*.rar
+*.7z
+*.pkl
+~$*
+
+# Allow ONLY verified public fallback CSVs inside data/
+*.csv
+!data/cadangan-data.csv
+!data/cadangan-rubrik.csv
+
+# Node, Python, OS, and editor artifacts
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

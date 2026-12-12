@@ -1,0 +1,12 @@
+{
+  "judul": "Peta Batas RW Kelurahan Lompoe",
+  "skala": "1:25.000",
+  "gambar": "aset/batas-rw.jpg",
+  "unduh": "unduh/Peta_Batas_RW_Lompoe.jpg",
+  "sumber": [
+    "Ina-Geoportal, data batas wilayah",
+    "Data Kelurahan Lompoe, Kecamatan Bacukiki"
+  ],
+  "rw_di_legenda": 9,
+  "jumlah_rw_kelurahan": 10
+}

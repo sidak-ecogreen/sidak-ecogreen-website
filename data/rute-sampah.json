@@ -1,0 +1,80 @@
+{
+  "rute": [
+    {
+      "jalan_cakupan": "Jl. Jend. M. Yusuf (sepanjang)",
+      "frekuensi": "Tiap hari",
+      "interval_hari": "1",
+      "tipe_cakupan": "jalan",
+      "catatan": "",
+      "legenda": "Setiap hari"
+    },
+    {
+      "jalan_cakupan": "Jl. Gelora Mandiri (termasuk perumahan/BTN)",
+      "frekuensi": "Tiap hari",
+      "interval_hari": "1",
+      "tipe_cakupan": "jalan+kawasan",
+      "catatan": "Perlu perjelas BTN mana",
+      "legenda": "Setiap hari"
+    },
+    {
+      "jalan_cakupan": "BTN Ruby Zamzam",
+      "frekuensi": "Tiap hari",
+      "interval_hari": "1",
+      "tipe_cakupan": "kawasan",
+      "catatan": "Perlu batas/titik BTN",
+      "legenda": "Setiap hari"
+    },
+    {
+      "jalan_cakupan": "BTN Lompoe Mas / BTN Kodam / Perumnas Wekke'e (belakang Puskesmas Lompoe)",
+      "frekuensi": "2 hari sekali",
+      "interval_hari": "2",
+      "tipe_cakupan": "kawasan",
+      "catatan": "Tiga kawasan dalam satu rute",
+      "legenda": "2 hari sekali"
+    },
+    {
+      "jalan_cakupan": "Jl. Lasangga",
+      "frekuensi": "2 hari sekali",
+      "interval_hari": "2",
+      "tipe_cakupan": "jalan",
+      "catatan": "",
+      "legenda": "2 hari sekali"
+    },
+    {
+      "jalan_cakupan": "Jl. Syamsul Alam Bulu",
+      "frekuensi": "2 hari sekali",
+      "interval_hari": "2",
+      "tipe_cakupan": "jalan",
+      "catatan": "",
+      "legenda": "2 hari sekali"
+    },
+    {
+      "jalan_cakupan": "BTN Grand Sulawesi",
+      "frekuensi": "3 hari sekali",
+      "interval_hari": "3",
+      "tipe_cakupan": "kawasan",
+      "catatan": "Perlu batas/titik BTN",
+      "legenda": "3 hari sekali"
+    }
+  ],
+  "jumlah": 7,
+  "per_frekuensi": [
+    {
+      "label": "Setiap hari",
+      "jumlah": 3
+    },
+    {
+      "label": "2 hari sekali",
+      "jumlah": 3
+    },
+    {
+      "label": "3 hari sekali",
+      "jumlah": 1
+    }
+  ],
+  "sumber": [
+    "Ina Geoportal, data batas wilayah",
+    "Dinas Lingkungan Hidup Kota Parepare",
+    "Data Kelurahan Lompoe, Kecamatan Bacukiki"
+  ]
+}

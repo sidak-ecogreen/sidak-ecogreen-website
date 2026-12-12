@@ -1,0 +1,69 @@
+RUBRIK SKORING ZONA EKONOMI SIDAK-ECO — varian X3-L,,
+"Ubah angka di kolom Skor, seluruh tab ikut berubah otomatis. Jangan ubah teks di kolom kiri.",,
+,,
+A. JENIS PEKERJAAN (dinilai dari stabilitas & formalitas kerja),,
+Kategori Pekerjaan,Skor,Dasar Penilaian
+PNS/ASN,4,Formal tetap + jaminan
+Guru/Dosen,4,Formal tetap + jaminan
+Karyawan BUMN,4,Formal tetap + jaminan
+Karyawan Swasta,3,Tetap / mandiri
+Wiraswasta/Pedagang,3,Tetap / mandiri
+Sopir,3,Tetap / mandiri
+Pensiunan,3,Tetap / mandiri
+Buruh Harian Lepas,2,Informal / harian
+Buruh Tani,2,Informal / musiman
+Petani/Pekebun,2,Informal / musiman
+Nelayan,2,Informal / musiman
+Tukang Batu,2,Informal / harian
+Tukang Kayu,2,Informal / harian
+Tukang/Bengkel,2,Informal / harian
+Tukang Ojek,2,Informal / harian (cadangan)
+Penjahit,2,Informal / harian (cadangan)
+Pelaut/Awak Kapal,2,Kontrak per pelayaran (cadangan)
+Penggali Kubur,2,Informal / per proyek
+Petugas Kebersihan Masjid,2,Informal / honorarium
+Pekerja Bebas,2,Informal / harian
+Ustadz/Mubaligh,2,Informal / honorarium
+Karyawan Honorer,2,"Kontrak, tidak tetap"
+Mengurus Rumah Tangga,1,Tidak bekerja
+Belum/Tidak Bekerja,1,Tidak bekerja
+Tidak Ada Data,1,Tidak bekerja
+,,
+B. PENDIDIKAN TERAKHIR,,
+Label Pendidikan,Skor,
+Tidak Sekolah,1,
+Tidak tamat SD,1,
+SD sederajat,1,
+SMP sederajat,2,
+SMA sederajat,3,
+D1/D2/D3,3,
+S1 sederajat,4,
+S2,4,
+S3,4,
+,,
+C. DAYA LISTRIK TERPASANG,,
+Kategori Daya,Skor,Dasar Penilaian
+Tidak memakai listrik,1,Tanpa sambungan
+450 VA,1,Golongan bersubsidi terendah
+900 VA,2,Golongan bersubsidi
+1300 VA,3,Non-subsidi
+2200 VA ke atas,4,"Non-subsidi, daya besar"
+,,
+"D. AMBANG ZONA (3 variabel diskor, rentang 3 - 12)",,
+Keterangan,Batas,
+Batas atas Zona Rendah,6,
+Batas atas Zona Menengah,9,
+,,
+"CATATAN METODE (varian X3-L, ditetapkan 2026-07-31):",,
+"- Diskor 3 variabel: Pekerjaan + Pendidikan + Daya Listrik. Rentang 3-12, interval sama rata 3.",,
+"- TIDAK ADA variabel pendapatan. RW 003 tidak pernah ditanya penghasilannya, dan BPS melarang",,
+menurunkannya dari data lain karena tidak representatif.,,
+"- Daya Listrik dipakai sebagai pengganti. Ini data asli lapangan, bukan turunan. Batas skor 2/3",,
+"mengikuti garis subsidi listrik PLN (450 & 900 VA bersubsidi, 1300 VA ke atas tidak).",,
+PERINGATAN: daya listrik BUKAN pendapatan. Jangan dinarasikan sebagai penghasilan bulanan.,,
+"- Sanitasi & Air Bersih TETAP DICATAT di tab RW03, tetapi TIDAK diskor. Alasan diuji dengan data",,
+"RW 003 sendiri: bila keduanya ikut diskor, Zona Rendah anjlok dari 49,6% ke 10,2% dan 15 dari 21",,
+KK yang kepala keluarganya tidak bekerja justru masuk Zona Menengah (efek lantai skor).,,
+"- Dasar pengurangan variabel: Panduan SIDAK-ECO hal. 30, rentang skor dapat disesuaikan dengan",,
+jumlah variabel yang digunakan. Wajib disahkan sebagai keputusan resmi tim pelaksana.,,
+- Rincian lengkap: 04_Dokumen/Rubrik_Skoring_SIDAK_ECO.md,,

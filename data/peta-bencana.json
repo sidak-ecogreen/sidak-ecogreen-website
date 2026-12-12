@@ -1,0 +1,65 @@
+{
+  "peta": [
+    {
+      "slug": "banjir",
+      "menu": "Banjir",
+      "judul": "Peta Risiko Bencana Banjir",
+      "jenis": "risiko",
+      "gambar": "aset/bencana/banjir.jpg",
+      "unduh": "unduh/Peta_banjir_Lompoe.jpg"
+    },
+    {
+      "slug": "kebakaran-hutan-dan-lahan",
+      "menu": "Kebakaran Hutan dan Lahan",
+      "judul": "Peta Risiko Kebakaran Hutan dan Lahan",
+      "jenis": "risiko",
+      "gambar": "aset/bencana/kebakaran-hutan-dan-lahan.jpg",
+      "unduh": "unduh/Peta_kebakaran_hutan_dan_lahan_Lompoe.jpg"
+    },
+    {
+      "slug": "tanah-longsor",
+      "menu": "Tanah Longsor",
+      "judul": "Peta Risiko Bencana Tanah Longsor",
+      "jenis": "risiko",
+      "gambar": "aset/bencana/tanah-longsor.jpg",
+      "unduh": "unduh/Peta_tanah_longsor_Lompoe.jpg"
+    },
+    {
+      "slug": "gempa-bumi",
+      "menu": "Gempa Bumi",
+      "judul": "Peta Risiko Bencana Gempa Bumi",
+      "jenis": "risiko",
+      "gambar": "aset/bencana/gempa-bumi.jpg",
+      "unduh": "unduh/Peta_gempa_bumi_Lompoe.jpg"
+    },
+    {
+      "slug": "cuaca-ekstrem",
+      "menu": "Cuaca Ekstrem",
+      "judul": "Peta Kerentanan Cuaca Ekstrem",
+      "jenis": "kerentanan",
+      "gambar": "aset/bencana/cuaca-ekstrem.jpg",
+      "unduh": "unduh/Peta_cuaca_ekstrem_Lompoe.jpg"
+    }
+  ],
+  "jumlah": 5,
+  "skala": "1:25.000",
+  "legenda": [
+    {
+      "label": "Tinggi",
+      "warna": "#f9a89d"
+    },
+    {
+      "label": "Sedang",
+      "warna": "#fcf49e"
+    },
+    {
+      "label": "Rendah",
+      "warna": "#a5f99f"
+    }
+  ],
+  "sumber": [
+    "INARISK Portal BNPB, data risiko bencana",
+    "Ina-Geoportal, data batas wilayah",
+    "Data Kelurahan Lompoe, Kecamatan Bacukiki"
+  ]
+}

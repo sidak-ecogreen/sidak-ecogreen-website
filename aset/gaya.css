@@ -1,0 +1,348 @@
+/* SIDAK-EcoGreen Kelurahan Lompoe
+   Palet sengaja dibedakan dari situs Desa Cantik (K8) supaya keduanya tidak tertukar. */
+
+:root{
+  --hijau:#1f7a5a;
+  --hijau-tua:#155741;
+  --hijau-muda:#e7f4ef;
+  --tanah:#8a6d3b;
+  --teks:#1c2b26;
+  --teks-lembut:#5a6b65;
+  --garis:#dfe4e2;
+  --latar:#ffffff;
+  --latar-lembut:#f7f8f8;
+  --merah:#a3282d;
+  --merah-muda:#fdeceb;
+  --kuning:#8a6a12;
+  --kuning-muda:#fdf4dc;
+
+  --zona-rendah:#2e8b57;
+  --zona-menengah:#e8a33d;
+  --zona-tinggi:#c1272d;
+
+  --lebar:1120px;
+  --radius:10px;
+  --bayang:0 1px 2px rgba(20,40,34,.06), 0 4px 16px rgba(20,40,34,.06);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  font-size:16px;
+  line-height:1.65;
+  color:var(--teks);
+  background:var(--latar);
+}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em}
+h1{font-size:clamp(1.5rem,1.2rem + 1.4vw,2.1rem)}
+h2{font-size:clamp(1.2rem,1.05rem + .7vw,1.5rem)}
+h3{font-size:1.05rem}
+p{margin:0 0 1em}
+a{color:var(--hijau-tua)}
+
+.bungkus{width:100%;max-width:var(--lebar);margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.lewati{
+  position:absolute;left:-9999px;top:0;z-index:99;
+  background:var(--hijau);color:#fff;padding:10px 16px;
+}
+.lewati:focus{left:0}
+
+/* ---------------------------------------------------------------- kepala */
+.kepala{background:var(--hijau);color:#fff;box-shadow:var(--bayang)}
+.kepala-isi{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px}
+/* nowrap supaya "SIDAK-EcoGreen" tidak patah di tanda hubungnya dan terbaca "SIDAK-"
+   lalu "EcoGreen" pada layar sempit. Sudah dihitung tetap muat di layar 280 px. */
+.merek-nama{display:block;font-size:1.35rem;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.merek-anak{display:block;font-size:.82rem;opacity:.9}
+
+.tombol-menu{display:none;flex-direction:column;gap:5px;background:none;border:0;padding:8px;cursor:pointer}
+.tombol-menu span:not(.sr){display:block;width:24px;height:2px;background:#fff;border-radius:2px}
+
+.navigasi{background:var(--hijau-tua)}
+.navigasi ul{display:flex;flex-wrap:wrap;gap:2px;list-style:none;margin:0;padding:0}
+.navigasi a{
+  display:block;padding:12px 16px;color:#fff;text-decoration:none;
+  font-size:.92rem;border-bottom:3px solid transparent;
+}
+.navigasi a:hover{background:rgba(255,255,255,.1)}
+.navigasi a[aria-current="page"]{border-bottom-color:#fff;background:rgba(255,255,255,.14);font-weight:600}
+.menu-muat{padding:12px 16px;color:rgba(255,255,255,.7);font-size:.9rem}
+
+/* Sub-menu.
+   Dibuka lewat tombol, TIDAK lewat :hover maupun :focus-within. Versi pertama memakai
+   keduanya, dan hasilnya daftar turun menempel terbuka lalu menutupi isi halaman: pada
+   layar sentuh dan sebagian trackpad, keadaan hover bertahan setelah diketuk dan tidak ada
+   cara jelas menutupnya kembali. Jangan kembalikan aturan hover di sini. */
+.navigasi li.punya-anak{position:relative}
+.induk{display:flex;align-items:stretch}
+.induk > a{flex:1 1 auto}
+.navigasi li.di-dalam > .induk > a{background:rgba(255,255,255,.14);font-weight:600}
+
+.buka-sub{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  width:34px;padding:0;background:none;border:0;cursor:pointer;color:#fff;
+  border-bottom:3px solid transparent;
+}
+.buka-sub::after{
+  content:"";display:block;
+  border:5px solid transparent;border-top-color:currentColor;border-bottom:0;
+  transform:translateY(2px);
+}
+.buka-sub:hover{background:rgba(255,255,255,.1)}
+.buka-sub[aria-expanded="true"]::after{transform:translateY(-1px) rotate(180deg)}
+
+/* PENTING, jangan tulis pemilihnya sebagai `.sub-menu` saja.
+   Sub-menu ini juga sebuah <ul> di dalam .navigasi, sehingga aturan `.navigasi ul` yang
+   ada di atas ikut mengenainya. Kekhususan `.navigasi ul` adalah (0,1,1), sedangkan
+   `.sub-menu` cuma (0,1,0), jadi `display:flex` di sana MENGALAHKAN `display:none` di sini
+   dan sub-menunya tampil terus menutupi isi halaman. Itu benar-benar terjadi.
+   Memakai `.navigasi .sub-menu` menaikkan kekhususan jadi (0,2,0) sehingga menang. */
+.navigasi .sub-menu{
+  display:none;position:absolute;left:0;top:100%;z-index:20;
+  min-width:250px;padding:4px 0;margin:0;list-style:none;
+  background:var(--hijau-tua);box-shadow:var(--bayang);
+  border-top:2px solid rgba(255,255,255,.35);
+  /* Daftar RW tumbuh tiap gelombang sampai 10 butir. Dibatasi tinggi lalu digulung,
+     supaya butir terakhir tidak pernah jatuh ke luar layar tanpa bisa diraih. */
+  max-height:min(70vh,420px);overflow-y:auto;
+}
+.navigasi li.punya-anak.buka > .sub-menu{display:block}
+.navigasi .sub-menu a{
+  padding:10px 16px;border-bottom:0;border-left:3px solid transparent;font-size:.9rem;
+}
+.navigasi .sub-menu a[aria-current="page"]{border-bottom-color:transparent;border-left-color:#fff}
+
+/* ---------------------------------------------------------------- keadaan */
+main{min-height:60vh;padding:32px 20px 56px}
+
+.memuat{text-align:center;padding:64px 0;color:var(--teks-lembut)}
+.pemutar{
+  width:34px;height:34px;margin:0 auto 16px;border-radius:50%;
+  border:3px solid var(--garis);border-top-color:var(--hijau);
+  animation:putar .9s linear infinite;
+}
+@keyframes putar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.pemutar{animation-duration:3s}}
+
+.pita-cadangan{
+  background:var(--kuning-muda);border-bottom:1px solid #e6d5a4;color:var(--kuning);
+  padding:10px 20px;font-size:.9rem;text-align:center;
+}
+
+.galat{
+  border:1px solid #efc9c7;background:var(--merah-muda);
+  border-radius:var(--radius);padding:24px;margin:24px 0;
+}
+.galat h2{color:var(--merah);margin-top:0}
+.galat ul{margin:.5em 0 1em;padding-left:1.2em}
+.galat li{margin-bottom:.4em}
+.galat code{
+  background:rgba(0,0,0,.06);padding:1px 5px;border-radius:4px;
+  font-family:Consolas,"Courier New",monospace;font-size:.9em;
+}
+.galat-bantu{font-size:.9rem;color:var(--teks-lembut);margin-bottom:0}
+
+/* ---------------------------------------------------------------- isi */
+.sambutan{
+  background:var(--latar);
+  border:1px solid var(--garis);border-top:4px solid var(--hijau);
+  border-radius:var(--radius);
+  padding:28px;margin-bottom:28px;
+}
+.sambutan p:last-child{margin-bottom:0}
+
+.kartu-baris{
+  display:grid;gap:16px;margin:24px 0;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+}
+.kartu{
+  background:var(--latar);border:1px solid var(--garis);
+  border-radius:var(--radius);padding:20px;
+}
+.kartu-angka{display:block;font-size:2rem;font-weight:700;color:var(--hijau-tua);line-height:1.1}
+.kartu-label{display:block;font-size:.88rem;color:var(--teks-lembut);margin-top:4px}
+
+.catatan{
+  border-left:3px solid var(--hijau);background:var(--latar-lembut);
+  padding:14px 18px;margin:20px 0;font-size:.93rem;border-radius:0 var(--radius) var(--radius) 0;
+}
+.catatan p:last-child{margin-bottom:0}
+
+.gulung{overflow-x:auto;margin:18px 0;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:480px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--garis)}
+thead th{background:var(--hijau-muda);color:var(--hijau-tua);font-weight:600;white-space:nowrap}
+tbody tr:hover{background:var(--latar-lembut)}
+td.angka,th.angka{text-align:right;font-variant-numeric:tabular-nums}
+
+.label{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:600;color:#fff}
+.label-rendah{background:var(--zona-rendah)}
+.label-menengah{background:var(--zona-menengah)}
+.label-tinggi{background:var(--zona-tinggi)}
+.label-kosong{background:var(--teks-lembut)}
+
+/* ---------------------------------------------------------------- kaki */
+.kaki{background:var(--latar-lembut);border-top:1px solid var(--garis);padding:32px 0;margin-top:48px}
+.kaki-utama{margin-bottom:.75em}
+.kaki-kecil{font-size:.85rem;color:var(--teks-lembut);margin-bottom:.5em}
+
+/* ---------------------------------------------------------------- ponsel */
+@media (max-width:720px){
+  .tombol-menu{display:flex}
+  .navigasi{display:none}
+  .navigasi.buka{display:block}
+  .navigasi ul{flex-direction:column}
+  .navigasi a{border-bottom:1px solid rgba(255,255,255,.12);border-left:3px solid transparent}
+  .navigasi a[aria-current="page"]{border-bottom-color:rgba(255,255,255,.12);border-left-color:#fff}
+  main{padding-top:24px}
+  .sambutan{padding:20px}
+
+  /* Di ponsel menunya sudah tersembunyi di balik tombol hamburger, dan daftarnya menumpuk
+     ke bawah alih-alih melayang di atas isi halaman. Jadi sub-menu dibiarkan selalu
+     terbuka: ia mendorong isi, bukan menutupinya, dan pengunjung hemat satu ketukan.
+     Tombol pembukanya ikut disembunyikan supaya tidak ada tombol yang tidak berguna. */
+  /* Kekhususannya dinaikkan dengan alasan yang sama seperti di atas: media query tidak
+     menambah kekhususan apa pun, jadi `.sub-menu` saja tetap kalah dari `.navigasi ul`. */
+  .navigasi .sub-menu{
+    display:block;position:static;min-width:0;padding:0;
+    box-shadow:none;border-top:0;background:rgba(0,0,0,.16);
+  }
+  .buka-sub{display:none}
+  .navigasi .sub-menu a{padding-left:34px}
+}
+
+/* Latar sengaja putih di semua keadaan. Penyesuaian mode gelap TIDAK dipakai supaya
+   tampilan situs sama persis di layar mana pun, termasuk saat diproyeksikan atau dicetak. */
+
+/* ---------------------------------------------------------------- tabel deskriptif */
+.tabel-blok{margin:28px 0}
+.tabel-blok h3{margin-bottom:.25em}
+.tabel-ket{font-size:.85rem;color:var(--teks-lembut);margin:0 0 .6em}
+
+.bilah-sel{width:110px;padding-right:6px}
+.bilah{
+  display:block;height:8px;border-radius:4px;background:var(--hijau);
+  width:var(--lebar,0);min-width:2px;
+}
+.bilah-sedikit{background:var(--teks-lembut);opacity:.45}
+
+/* ---------------------------------------------------------------- peta jalan */
+.jalan{border:1px solid var(--garis);border-radius:var(--radius);padding:22px;margin:28px 0}
+.jalan-lajur{
+  height:14px;border-radius:7px;background:var(--latar-lembut);
+  border:1px solid var(--garis);overflow:hidden;margin:14px 0 10px;
+}
+.jalan-maju{height:100%;background:var(--hijau);width:var(--lebar,0)}
+.jalan-ket{display:flex;justify-content:space-between;font-size:.85rem;color:var(--teks-lembut)}
+
+.langkah{
+  display:grid;gap:16px;margin:24px 0;counter-reset:urut;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+}
+.langkah > div{
+  border:1px solid var(--garis);border-radius:var(--radius);padding:18px 18px 18px 54px;
+  position:relative;
+}
+.langkah > div::before{
+  counter-increment:urut;content:counter(urut);
+  position:absolute;left:16px;top:16px;
+  width:26px;height:26px;border-radius:50%;background:var(--hijau);color:#fff;
+  display:grid;place-items:center;font-size:.85rem;font-weight:700;
+}
+.langkah h3{margin:0 0 .3em;font-size:.98rem}
+.langkah p{margin:0;font-size:.9rem;color:var(--teks-lembut)}
+
+/* ---------------------------------------------------------------- metodologi */
+.rumus{
+  border:1px solid var(--garis);border-left:4px solid var(--hijau);
+  background:var(--latar-lembut);border-radius:0 var(--radius) var(--radius) 0;
+  padding:16px 20px;margin:18px 0;font-size:1.02rem;
+}
+.rumus code{font-family:Consolas,"Courier New",monospace;font-weight:600}
+
+.matriks td.ada{color:var(--hijau);font-weight:700;text-align:center}
+.matriks td.tidak{color:var(--teks-lembut);text-align:center}
+.matriks th.rw{text-align:center}
+
+.kelengkapan{
+  display:grid;gap:8px 18px;list-style:none;margin:12px 0 0;padding:0;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));font-size:.9rem;
+}
+.kelengkapan li{display:flex;gap:8px;align-items:baseline}
+.tanda{flex:0 0 auto;font-weight:700}
+.tanda-ada{color:var(--hijau)}
+.tanda-tidak{color:var(--teks-lembut)}
+
+/* ---------------------------------------------------------------- peta cakupan */
+.peta{margin:24px 0}
+.peta a{display:block}
+.peta img{
+  display:block;width:100%;height:auto;
+  border:1px solid var(--garis);border-radius:var(--radius);background:#fff;
+}
+.peta figcaption{
+  font-size:.85rem;color:var(--teks-lembut);margin-top:10px;text-align:center;
+}
+
+.legenda{
+  display:grid;gap:10px 20px;list-style:none;margin:12px 0 0;padding:0;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));font-size:.92rem;
+}
+.legenda li{display:flex;gap:10px;align-items:center}
+.garis{flex:0 0 auto;width:30px;height:4px;border-radius:2px;background:var(--teks-lembut)}
+.garis-putus{
+  height:0;border-top:2px dashed var(--teks-lembut);background:none;
+}
+.petak{
+  flex:0 0 auto;width:22px;height:15px;border-radius:2px;
+  background:#f2e02e;border:1px solid #b9ac1f;
+}
+.titik{
+  display:inline-block;width:11px;height:11px;border-radius:50%;
+  margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.2);
+}
+
+/* ---------------------------------------------------------------- peta risiko bencana */
+.petak-peta{
+  display:grid;gap:18px;margin:24px 0;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+}
+.kartu-peta{
+  display:block;text-decoration:none;color:inherit;
+  border:1px solid var(--garis);border-radius:var(--radius);
+  overflow:hidden;background:var(--latar);
+}
+.kartu-peta:hover,.kartu-peta:focus-visible{
+  border-color:var(--hijau);box-shadow:var(--bayang);
+}
+.kartu-peta img{
+  display:block;width:100%;height:170px;object-fit:cover;object-position:left center;
+  background:var(--latar-lembut);border-bottom:1px solid var(--garis);
+}
+.kartu-peta-judul{
+  display:block;padding:14px 16px 0;font-weight:600;color:var(--hijau-tua);
+}
+.kartu-peta-anak{
+  display:block;padding:2px 16px 16px;font-size:.85rem;color:var(--teks-lembut);
+}
+
+/* Bilah legenda bertingkat. Warnanya datang dari data, bukan dari lembar gaya ini,
+   supaya mengganti peta tidak menuntut menyunting CSS. */
+.tangga{display:flex;align-items:stretch;gap:14px;margin:14px 0 18px}
+.tangga-bilah{
+  flex:0 0 auto;width:26px;border-radius:4px;border:1px solid var(--garis);
+  background:var(--tangga,var(--latar-lembut));
+}
+.tangga-label{
+  display:flex;flex-direction:column;justify-content:space-between;
+  list-style:none;margin:0;padding:2px 0;font-size:.92rem;
+}
+.tangga-label li{display:flex;gap:9px;align-items:center}
+.kotak{
+  flex:0 0 auto;width:18px;height:14px;border-radius:3px;
+  border:1px solid rgba(0,0,0,.22);
+}
