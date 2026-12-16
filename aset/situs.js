@@ -695,7 +695,13 @@ function halamanTimKKN() {
       + '</article>';
   }).join('');
 
-  var inti = tk.anggota.filter(function (a) { return a.divisi === 'Inti'; });
+  var intiMentah = tk.anggota.filter(function (a) { return a.divisi === 'Inti'; });
+  var urutanInti = { kaysa: 0, rafli: 1, iswi: 2 };
+  var inti = intiMentah.slice().sort(function (a, b) {
+    var pa = Object.prototype.hasOwnProperty.call(urutanInti, a.id) ? urutanInti[a.id] : 9;
+    var pb = Object.prototype.hasOwnProperty.call(urutanInti, b.id) ? urutanInti[b.id] : 9;
+    return pa - pb;
+  });
   var humas = tk.anggota.filter(function (a) { return a.divisi === 'Humas'; });
   var pubdok = tk.anggota.filter(function (a) { return a.divisi === 'Pubdok'; });
 
