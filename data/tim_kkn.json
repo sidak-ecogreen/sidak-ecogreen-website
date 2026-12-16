@@ -1,0 +1,463 @@
+{
+  "gelombang": "116",
+  "tema": "KKN Tematik Perubahan Iklim",
+  "institusi": "Universitas Hasanuddin",
+  "lokasi": "Kelurahan Lompoe, Kecamatan Bacukiki, Kota Parepare",
+  "tahun": "2026",
+  "dpk": {
+    "nama": "Dr. Kurniaty, S.E., M.Si.",
+    "jabatan": "Dosen Pendamping Kegiatan (DPK)",
+    "foto": "aset/tim_kkn/profil/dpk.jpg"
+  },
+  "anggota": [
+    {
+      "id": "rafli",
+      "nama": "Muhammad Rafli Alamri",
+      "jabatan": "Koordinator Desa",
+      "divisi": "Inti",
+      "prodi": "Teknik Sipil",
+      "fakultas": "Fakultas Teknik",
+      "proker_judul": "BERSIH (Barang Bekas untuk Sarana Kebersihan)",
+      "proker_deskripsi": "Edukasi dan pendampingan pemanfaatan bambu serta kayu bekas menjadi tempat sampah pilah sederhana bagi warga Kelurahan Lompoe.",
+      "foto_profil": "aset/tim_kkn/profil/rafli.jpg",
+      "foto_proker": [
+        {
+          "src": "aset/tim_kkn/proker/rafli_1.jpg",
+          "alt": "Dokumentasi 1 program kerja BERSIH (Barang Bekas untuk Sarana Kebersihan) oleh Muhammad Rafli Alamri"
+        },
+        {
+          "src": "aset/tim_kkn/proker/rafli_2.jpg",
+          "alt": "Dokumentasi 2 program kerja BERSIH (Barang Bekas untuk Sarana Kebersihan) oleh Muhammad Rafli Alamri"
+        },
+        {
+          "src": "aset/tim_kkn/proker/rafli_3.jpg",
+          "alt": "Dokumentasi 3 program kerja BERSIH (Barang Bekas untuk Sarana Kebersihan) oleh Muhammad Rafli Alamri"
+        }
+      ]
+    },
+    {
+      "id": "kaysa",
+      "nama": "Kaysa Khafidzah Malantung",
+      "jabatan": "Sekretaris",
+      "divisi": "Inti",
+      "prodi": "Ilmu Gizi",
+      "fakultas": "Fakultas Kesehatan Masyarakat",
+      "proker_judul": "Asa Pangan: Percontohan Model Kebun Gizi Keluarga Berbasis Polybag",
+      "proker_deskripsi": "Pembuatan model kebun gizi rumah tangga berbasis polybag untuk mendukung ketahanan pangan keluarga dan adaptasi perubahan iklim di Kelurahan Lompoe.",
+      "foto_profil": "aset/tim_kkn/profil/kaysa.jpg",
+      "foto_proker": [
+        {
+          "src": "aset/tim_kkn/proker/kaysa_1.jpg",
+          "alt": "Dokumentasi 1 program kerja Asa Pangan: Percontohan Model Kebun Gizi Keluarga Berbasis Polybag oleh Kaysa Khafidzah Malantung"
+        },
+        {
+          "src": "aset/tim_kkn/proker/kaysa_2.jpg",
+          "alt": "Dokumentasi 2 program kerja Asa Pangan: Percontohan Model Kebun Gizi Keluarga Berbasis Polybag oleh Kaysa Khafidzah Malantung"
+        },
+        {
+          "src": "aset/tim_kkn/proker/kaysa_3.jpg",
+          "alt": "Dokumentasi 3 program kerja Asa Pangan: Percontohan Model Kebun Gizi Keluarga Berbasis Polybag oleh Kaysa Khafidzah Malantung"
+        }
+      ]
+    },
+    {
+      "id": "iswi",
+      "nama": "Iswi Awaliyana Zhabilla",
+      "jabatan": "Bendahara",
+      "divisi": "Inti",
+      "prodi": "Teknik Perencanaan Wilayah dan Kota",
+      "fakultas": "Fakultas Teknik",
+      "proker_judul": "Pemetaan Risiko Bencana di Kelurahan Lompoe",
+      "proker_deskripsi": "Penyusunan peta risiko dan kerentanan multi-bahaya (banjir, tanah longsor, karhutla, gempa bumi, dan cuaca ekstrem) berskala 1:25.000 berbasis data INARISK BNPB yang terintegrasi langsung pada portal SIDAK-EcoGreen.",
+      "foto_profil": "aset/tim_kkn/profil/iswi.jpg",
+      "foto_proker": [
+        {
+          "src": "aset/tim_kkn/proker/iswi_1.jpg",
+          "alt": "Dokumentasi 1 program kerja Pemetaan Risiko Bencana di Kelurahan Lompoe oleh Iswi Awaliyana Zhabilla"
+        },
+        {
+          "src": "aset/tim_kkn/proker/iswi_2.jpg",
+          "alt": "Dokumentasi 2 program kerja Pemetaan Risiko Bencana di Kelurahan Lompoe oleh Iswi Awaliyana Zhabilla"
+        },
+        {
+          "src": "aset/tim_kkn/proker/iswi_3.jpg",
+          "alt": "Dokumentasi 3 program kerja Pemetaan Risiko Bencana di Kelurahan Lompoe oleh Iswi Awaliyana Zhabilla"
+        }
+      ]
+    },
+    {
+      "id": "nuriyah",
+      "nama": "Nuriyah Norman",
+      "jabatan": "Anggota Divisi Humas",
+      "divisi": "Humas",
+      "prodi": "Ilmu Kelautan",
+      "fakultas": "Fakultas Ilmu Kelautan dan Perikanan",
+      "proker_judul": "Budidaya Maggot: Solusi Pengolahan Sampah Organik di Kelurahan Lompoe",
+      "proker_deskripsi": "Pemberdayaan masyarakat melalui biokonversi sampah organik rumah tangga menggunakan larva maggot (BSF) beserta pembuatan kandang maggot percontohan.",
+      "foto_profil": "aset/tim_kkn/profil/nuriyah.jpg",
+      "foto_proker": [
+        {
+          "src": "aset/tim_kkn/proker/nuriyah_1.jpg",
+          "alt": "Dokumentasi 1 program kerja Budidaya Maggot: Solusi Pengolahan Sampah Organik di Kelurahan Lompoe oleh Nuriyah Norman"
+        },
+        {
+          "src": "aset/tim_kkn/proker/nuriyah_2.jpg",
+          "alt": "Dokumentasi 2 program kerja Budidaya Maggot: Solusi Pengolahan Sampah Organik di Kelurahan Lompoe oleh Nuriyah Norman"
+        },
+        {
+          "src": "aset/tim_kkn/proker/nuriyah_3.jpg",
+          "alt": "Dokumentasi 3 program kerja Budidaya Maggot: Solusi Pengolahan Sampah Organik di Kelurahan Lompoe oleh Nuriyah Norman"
+        }
+      ]
+    },
+    {
+      "id": "riona",
+      "nama": "Riona Panrita Pratama",
+      "jabatan": "Anggota Divisi Humas",
+      "divisi": "Humas",
+      "prodi": "Agribisnis",
+      "fakultas": "Fakultas Pertanian",
+      "proker_judul": "KOMPAK IKLIM (Kompos Mandiri dari Sampah Rumah Tangga untuk Aksi Iklim)",
+      "proker_deskripsi": "Edukasi dan pendampingan pengolahan limbah dapur menjadi pupuk kompos mandiri menggunakan komposter ember bekas.",
+      "foto_profil": "aset/tim_kkn/profil/riona.jpg",
+      "foto_proker": [
+        {
+          "src": "aset/tim_kkn/proker/riona_1.jpg",
+          "alt": "Dokumentasi 1 program kerja KOMPAK IKLIM (Kompos Mandiri dari Sampah Rumah Tangga untuk Aksi Iklim) oleh Riona Panrita Pratama"
+        },
+        {
+          "src": "aset/tim_kkn/proker/riona_2.jpg",
+          "alt": "Dokumentasi 2 program kerja KOMPAK IKLIM (Kompos Mandiri dari Sampah Rumah Tangga untuk Aksi Iklim) oleh Riona Panrita Pratama"
+        },
+        {
+          "src": "aset/tim_kkn/proker/riona_3.jpg",
+          "alt": "Dokumentasi 3 program kerja KOMPAK IKLIM (Kompos Mandiri dari Sampah Rumah Tangga untuk Aksi Iklim) oleh Riona Panrita Pratama"
+        }
+      ]
+    },
+    {
+      "id": "tegar",
+      "nama": "Muh. Tegar Adyaksa",
+      "jabatan": "Anggota Divisi Pubdok",
+      "divisi": "Pubdok",
+      "prodi": "Sistem Informasi",
+      "fakultas": "Fakultas Matematika dan Ilmu Pengetahuan Alam",
+      "proker_judul": "Pemetaan Cakupan Layanan Sampah dan Pengembangan Sistem Data SIDAK-EcoGreen",
+      "proker_deskripsi": "Pemetaan rute layanan angkutan sampah DLH, pengembangan situs web statis SIDAK-EcoGreen berbasis Google Sheets, serta penyusunan panduan pengelolaan sistem data untuk Kelurahan Lompoe.",
+      "foto_profil": "aset/tim_kkn/profil/tegar.jpg",
+      "foto_proker": [
+        {
+          "src": "aset/tim_kkn/proker/tegar_1.jpg",
+          "alt": "Dokumentasi 1 program kerja Pemetaan Cakupan Layanan Sampah dan Pengembangan Sistem Data SIDAK-EcoGreen oleh Muh. Tegar Adyaksa"
+        },
+        {
+          "src": "aset/tim_kkn/proker/tegar_2.jpg",
+          "alt": "Dokumentasi 2 program kerja Pemetaan Cakupan Layanan Sampah dan Pengembangan Sistem Data SIDAK-EcoGreen oleh Muh. Tegar Adyaksa"
+        },
+        {
+          "src": "aset/tim_kkn/proker/tegar_3.jpg",
+          "alt": "Dokumentasi 3 program kerja Pemetaan Cakupan Layanan Sampah dan Pengembangan Sistem Data SIDAK-EcoGreen oleh Muh. Tegar Adyaksa"
+        }
+      ]
+    },
+    {
+      "id": "nirina",
+      "nama": "Nirina Nurazzahrah",
+      "jabatan": "Anggota Divisi Pubdok",
+      "divisi": "Pubdok",
+      "prodi": "Hubungan Internasional",
+      "fakultas": "Fakultas Ilmu Sosial dan Ilmu Politik",
+      "proker_judul": "SIPILAH: Media Edukasi Berbasis Papan Informasi Pemilahan Sampah",
+      "proker_deskripsi": "Perancangan dan pemasangan papan informasi visual pemilahan sampah organik, anorganik, dan B3 sebagai media edukasi warga Kelurahan Lompoe.",
+      "foto_profil": "aset/tim_kkn/profil/nirina.jpg",
+      "foto_proker": [
+        {
+          "src": "aset/tim_kkn/proker/nirina_1.jpg",
+          "alt": "Dokumentasi 1 program kerja SIPILAH: Media Edukasi Berbasis Papan Informasi Pemilahan Sampah oleh Nirina Nurazzahrah"
+        },
+        {
+          "src": "aset/tim_kkn/proker/nirina_2.jpg",
+          "alt": "Dokumentasi 2 program kerja SIPILAH: Media Edukasi Berbasis Papan Informasi Pemilahan Sampah oleh Nirina Nurazzahrah"
+        },
+        {
+          "src": "aset/tim_kkn/proker/nirina_3.jpg",
+          "alt": "Dokumentasi 3 program kerja SIPILAH: Media Edukasi Berbasis Papan Informasi Pemilahan Sampah oleh Nirina Nurazzahrah"
+        }
+      ]
+    },
+    {
+      "id": "gandhi",
+      "nama": "Moh. Gandhi Bintang Semesta Karma Guru Batara",
+      "jabatan": "Anggota Divisi Pubdok",
+      "divisi": "Pubdok",
+      "prodi": "Ilmu Komunikasi",
+      "fakultas": "Fakultas Ilmu Sosial dan Ilmu Politik",
+      "proker_judul": "RE-CAP LOMPOE: Pemanfaatan Sampah Bekas Tutup Botol Plastik",
+      "proker_deskripsi": "Edukasi dampak sampah plastik dan pelatihan kreatif bagi siswa kelas III B untuk mengolah tutup botol plastik bekas menjadi gantungan kunci bernilai guna.",
+      "foto_profil": "aset/tim_kkn/profil/gandhi.jpg",
+      "foto_proker": [
+        {
+          "src": "aset/tim_kkn/proker/gandhi_1.jpg",
+          "alt": "Dokumentasi 1 program kerja RE-CAP LOMPOE: Pemanfaatan Sampah Bekas Tutup Botol Plastik oleh Moh. Gandhi Bintang Semesta Karma Guru Batara"
+        },
+        {
+          "src": "aset/tim_kkn/proker/gandhi_2.jpg",
+          "alt": "Dokumentasi 2 program kerja RE-CAP LOMPOE: Pemanfaatan Sampah Bekas Tutup Botol Plastik oleh Moh. Gandhi Bintang Semesta Karma Guru Batara"
+        },
+        {
+          "src": "aset/tim_kkn/proker/gandhi_3.jpg",
+          "alt": "Dokumentasi 3 program kerja RE-CAP LOMPOE: Pemanfaatan Sampah Bekas Tutup Botol Plastik oleh Moh. Gandhi Bintang Semesta Karma Guru Batara"
+        }
+      ]
+    }
+  ],
+  "foto_tim": [
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_01.jpg",
+      "full": "aset/tim_kkn/tim/tim_01.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (1)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_02.jpg",
+      "full": "aset/tim_kkn/tim/tim_02.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (2)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_03.jpg",
+      "full": "aset/tim_kkn/tim/tim_03.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (3)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_04.jpg",
+      "full": "aset/tim_kkn/tim/tim_04.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (4)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_05.jpg",
+      "full": "aset/tim_kkn/tim/tim_05.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (5)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_06.jpg",
+      "full": "aset/tim_kkn/tim/tim_06.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (6)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_07.jpg",
+      "full": "aset/tim_kkn/tim/tim_07.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (7)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_08.jpg",
+      "full": "aset/tim_kkn/tim/tim_08.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (8)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_09.jpg",
+      "full": "aset/tim_kkn/tim/tim_09.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (9)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_10.jpg",
+      "full": "aset/tim_kkn/tim/tim_10.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (10)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_11.jpg",
+      "full": "aset/tim_kkn/tim/tim_11.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (11)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_12.jpg",
+      "full": "aset/tim_kkn/tim/tim_12.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (12)"
+    },
+    {
+      "thumb": "aset/tim_kkn/tim_thumb/tim_13.jpg",
+      "full": "aset/tim_kkn/tim/tim_13.jpg",
+      "alt": "Kebersamaan Tim KKN Tematik Perubahan Iklim Gelombang 116 Kelurahan Lompoe (13)"
+    }
+  ],
+  "foto_kegiatan": [
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_01.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_01.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (1)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_02.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_02.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (2)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_03.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_03.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (3)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_04.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_04.jpg",
+      "kategori": "tokoh",
+      "alt": "Dokumentasi tokoh masyarakat dan narasumber Kelurahan Lompoe (4)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_05.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_05.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (5)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_06.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_06.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (6)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_07.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_07.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (7)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_08.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_08.jpg",
+      "kategori": "tokoh",
+      "alt": "Dokumentasi tokoh masyarakat dan narasumber Kelurahan Lompoe (8)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_09.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_09.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (9)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_10.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_10.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (10)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_11.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_11.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (11)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_12.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_12.jpg",
+      "kategori": "tokoh",
+      "alt": "Dokumentasi tokoh masyarakat dan narasumber Kelurahan Lompoe (12)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_13.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_13.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (13)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_14.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_14.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (14)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_15.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_15.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (15)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_16.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_16.jpg",
+      "kategori": "tokoh",
+      "alt": "Dokumentasi tokoh masyarakat dan narasumber Kelurahan Lompoe (16)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_17.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_17.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (17)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_18.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_18.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (18)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_19.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_19.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (19)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_20.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_20.jpg",
+      "kategori": "tokoh",
+      "alt": "Dokumentasi tokoh masyarakat dan narasumber Kelurahan Lompoe (20)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_21.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_21.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (21)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_22.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_22.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (22)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_23.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_23.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (23)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_24.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_24.jpg",
+      "kategori": "tokoh",
+      "alt": "Dokumentasi tokoh masyarakat dan narasumber Kelurahan Lompoe (24)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_25.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_25.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (25)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_26.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_26.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (26)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_27.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_27.jpg",
+      "kategori": "tokoh",
+      "alt": "Dokumentasi tokoh masyarakat dan narasumber Kelurahan Lompoe (27)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_28.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_28.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (28)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_29.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_29.jpg",
+      "kategori": "kegiatan",
+      "alt": "Dokumentasi kegiatan lapangan Tim KKN Kelurahan Lompoe (29)"
+    },
+    {
+      "thumb": "aset/tim_kkn/kegiatan_thumb/keg_30.jpg",
+      "full": "aset/tim_kkn/kegiatan/keg_30.jpg",
+      "kategori": "tokoh",
+      "alt": "Dokumentasi tokoh masyarakat dan narasumber Kelurahan Lompoe (30)"
+    }
+  ]
+}

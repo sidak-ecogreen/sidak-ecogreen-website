@@ -38,7 +38,8 @@ var KONFIG = {
   },
   bencana: 'data/peta-bencana.json',
   kerentanan: 'data/peta-kerentanan.json',
-  batas: 'data/peta-batas-rw.json'
+  batas: 'data/peta-batas-rw.json',
+  timKkn: 'data/tim_kkn.json'
 };
 
 var KOLOM_WAJIB = ['kode_kk', 'rw', 'gelombang_kkn', 'pekerjaan_kk', 'pendidikan_kk',
@@ -47,10 +48,13 @@ var KOLOM_WAJIB = ['kode_kk', 'rw', 'gelombang_kkn', 'pekerjaan_kk', 'pendidikan
 var ZONA = ['Zona Ekonomi Rendah', 'Zona Ekonomi Menengah', 'Zona Ekonomi Tinggi'];
 
 var negara = { baris: [], kolom: [], rubrik: null, rw: [], sumber: 'langsung', info: null,
-               rute: null, bencana: null, kerentanan: null, batas: null };
+               rute: null, bencana: null, kerentanan: null, batas: null, timKkn: null };
 
 var panzoomAktif = null;
 var urutKerentanan = { kunci: 'pi', arah: 'desc' };
+var tabTimAktif = 'proker';
+var lightboxDaftar = [];
+var lightboxIndeks = 0;
 
 // Ikon SVG inline terkurasi (Lucide, lisensi ISC) tanpa pustaka eksternal
 var IKON = {
@@ -346,6 +350,7 @@ function susunMenu(halamanKini) {
   }
 
   menu.push({ kunci: 'metodologi', judul: 'Metodologi' });
+  menu.push({ kunci: 'tim-kkn', judul: 'Tim KKN' });
 
   el('daftar-menu').innerHTML = menu.map(function (m) {
     if (!m.anak) return '<li>' + butirMenu(m, halamanKini) + '</li>';
@@ -585,7 +590,262 @@ function beranda() {
     + 'Zona dihitung dari pekerjaan, pendidikan, dan daya listrik. RW yang instrumen '
     + 'pendataannya belum menanyakan daya listrik ditampilkan apa adanya tanpa zona. '
     + 'Itu bukan berarti datanya cacat, melainkan pertanyaannya memang berbeda. '
-    + 'Rinciannya ada di <a href="#/metodologi">halaman Metodologi</a>.</p></div>';
+    + 'Rinciannya ada di <a href="#/metodologi">halaman Metodologi</a>.</p></div>'
+    + (negara.timKkn && negara.timKkn.foto_kegiatan && negara.timKkn.foto_kegiatan.length
+      ? keretaFoto(
+          negara.timKkn.foto_kegiatan,
+          'kegiatan',
+          'kereta-lanskap',
+          'Dokumentasi Kegiatan di Lapangan',
+          'Potret pendataan rumah tangga, sosialisasi, dan kolaborasi Tim KKN Gelombang 116 bersama warga serta Pemerintah Kelurahan Lompoe.',
+          '<a class="tautan-seksi" href="#/tim-kkn">Lihat profil Tim KKN ' + ikon('arrowRight', true) + '</a>'
+        )
+      : '');
+}
+
+// ---------------------------------------------------------------- kereta foto & halaman Tim KKN
+
+function keretaFoto(daftar, namaGrup, kelasBentuk, judul, subjudul, tautanKanan) {
+  if (!daftar || !daftar.length) return '';
+  var butir = daftar.map(function (f, i) {
+    return '<button type="button" class="kereta-butir ' + kelasBentuk + '" '
+      + 'data-lb-grup="' + aman(namaGrup) + '" data-lb-idx="' + i + '" '
+      + 'aria-label="Perbesar: ' + aman(f.alt) + '">'
+      + '<img src="' + aman(f.thumb) + '" alt="' + aman(f.alt) + '" loading="lazy" decoding="async">'
+      + '</button>';
+  }).join('');
+
+  var salinan = daftar.map(function (f, i) {
+    return '<button type="button" class="kereta-butir ' + kelasBentuk + '" '
+      + 'data-lb-grup="' + aman(namaGrup) + '" data-lb-idx="' + i + '" tabindex="-1" '
+      + 'aria-hidden="true">'
+      + '<img src="' + aman(f.thumb) + '" alt="" loading="lazy" decoding="async">'
+      + '</button>';
+  }).join('');
+
+  var durasi = Math.max(48, Math.round(daftar.length * 4.4));
+  return '<section class="seksi-kereta" aria-label="' + aman(judul) + '">'
+    + '<div class="seksi-kereta-kepala">'
+    + '<div><h2>' + aman(judul) + '</h2>'
+    + (subjudul ? '<p class="seksi-kereta-sub">' + aman(subjudul) + '</p>' : '')
+    + '</div>'
+    + (tautanKanan ? '<div>' + tautanKanan + '</div>' : '')
+    + '</div>'
+    + '<div class="kereta-bingkai">'
+    + '<div class="kereta-rel" style="--durasi:' + durasi + 's">'
+    + '<div class="kereta-grup">' + butir + '</div>'
+    + '<div class="kereta-grup" aria-hidden="true">' + salinan + '</div>'
+    + '</div></div>'
+    + '<p class="kereta-petunjuk">Arahkan kursor untuk menjeda, atau klik foto untuk memperbesar.</p>'
+    + '</section>';
+}
+
+function kartuStrukturAnggota(a) {
+  return '<button type="button" class="bagan-kartu bagan-interaktif" data-lompat-anggota="' + aman(a.id) + '" '
+    + 'title="Lihat program kerja ' + aman(a.nama) + '">'
+    + '<img class="bagan-avatar" src="' + aman(a.foto_profil) + '" alt="' + aman(a.nama) + '" loading="lazy" decoding="async">'
+    + '<span class="bagan-info">'
+    + '<span class="bagan-jabatan">' + aman(a.jabatan) + '</span>'
+    + '<span class="bagan-nama">' + aman(a.nama) + '</span>'
+    + '<span class="bagan-prodi">' + aman(a.prodi) + '</span>'
+    + '</span></button>';
+}
+
+function halamanTimKKN() {
+  var tk = negara.timKkn;
+  if (!tk || !tk.anggota || !tk.anggota.length) {
+    return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Tim KKN' }])
+      + '<h1>Tim KKN Kelurahan Lompoe</h1>'
+      + '<p class="pengantar">Data profil Tim KKN belum tersedia di berkas <code>data/tim_kkn.json</code>.</p>';
+  }
+
+  var kartuAnggota = tk.anggota.map(function (a) {
+    var fotoProker = (a.foto_proker || []).map(function (fp, idx) {
+      return '<button type="button" class="proker-foto-butir" '
+        + 'data-lb-grup="proker-' + aman(a.id) + '" data-lb-idx="' + idx + '" '
+        + 'aria-label="Perbesar: ' + aman(fp.alt) + '">'
+        + '<img src="' + aman(fp.src) + '" alt="' + aman(fp.alt) + '" loading="lazy" decoding="async">'
+        + '</button>';
+    }).join('');
+
+    return '<article class="kartu-anggota" id="anggota-' + aman(a.id) + '">'
+      + '<div class="anggota-samping">'
+      + '<div class="anggota-foto-bingkai">'
+      + '<img src="' + aman(a.foto_profil) + '" alt="Foto profil ' + aman(a.nama) + '" loading="lazy" decoding="async">'
+      + '</div>'
+      + '<span class="anggota-jabatan">' + aman(a.jabatan) + '</span>'
+      + '</div>'
+      + '<div class="anggota-isi">'
+      + '<div class="anggota-kepala">'
+      + '<h3 class="anggota-nama">' + aman(a.nama) + '</h3>'
+      + '<p class="anggota-meta">' + aman(a.prodi) + ' &middot; ' + aman(a.fakultas) + '</p>'
+      + '</div>'
+      + '<div class="anggota-proker">'
+      + '<span class="anggota-proker-label">Program Kerja Individu</span>'
+      + '<h4 class="anggota-proker-judul">' + aman(a.proker_judul) + '</h4>'
+      + '<p class="anggota-proker-desk">' + aman(a.proker_deskripsi) + '</p>'
+      + '</div>'
+      + (fotoProker ? '<div class="proker-foto-grid">' + fotoProker + '</div>' : '')
+      + '</div>'
+      + '</article>';
+  }).join('');
+
+  var inti = tk.anggota.filter(function (a) { return a.divisi === 'Inti'; });
+  var humas = tk.anggota.filter(function (a) { return a.divisi === 'Humas'; });
+  var pubdok = tk.anggota.filter(function (a) { return a.divisi === 'Pubdok'; });
+
+  var baganHTML = '<div class="bagan-org">'
+    + '<div class="bagan-tingkat bagan-tingkat-dpk">'
+    + '<div class="bagan-kartu bagan-dpk">'
+    + '<img class="bagan-avatar" src="' + aman(tk.dpk.foto) + '" alt="' + aman(tk.dpk.nama) + '" loading="lazy" decoding="async">'
+    + '<span class="bagan-info">'
+    + '<span class="bagan-jabatan">' + aman(tk.dpk.jabatan) + '</span>'
+    + '<span class="bagan-nama">' + aman(tk.dpk.nama) + '</span>'
+    + '<span class="bagan-prodi">' + aman(tk.institusi) + '</span>'
+    + '</span></div></div>'
+    + '<div class="bagan-garis-v" aria-hidden="true"></div>'
+    + '<div class="bagan-tingkat">'
+    + '<p class="bagan-label-tingkat">Pengurus Inti</p>'
+    + '<div class="bagan-baris bagan-baris-inti">' + inti.map(kartuStrukturAnggota).join('') + '</div>'
+    + '</div>'
+    + '<div class="bagan-garis-v" aria-hidden="true"></div>'
+    + '<div class="bagan-divisi-grid">'
+    + '<div class="bagan-divisi-kotak">'
+    + '<p class="bagan-label-tingkat">Divisi Hubungan Masyarakat (Humas)</p>'
+    + '<div class="bagan-baris-kolom">' + humas.map(kartuStrukturAnggota).join('') + '</div>'
+    + '</div>'
+    + '<div class="bagan-divisi-kotak">'
+    + '<p class="bagan-label-tingkat">Divisi Publikasi &amp; Dokumentasi (Pubdok)</p>'
+    + '<div class="bagan-baris-kolom">' + pubdok.map(kartuStrukturAnggota).join('') + '</div>'
+    + '</div>'
+    + '</div>'
+    + '<p class="bagan-petunjuk">Klik kartu anggota mana saja untuk melihat rincian program kerja dan dokumentasinya.</p>'
+    + '</div>';
+
+  var prokerAktif = tabTimAktif !== 'struktur';
+
+  return jejakRoti([{ judul: 'Beranda', tautan: '#/' }, { judul: 'Tim KKN' }])
+    + '<div class="tim-kepala">'
+    + '<span class="hero-eyebrow">' + ikon('users', true) + ' ' + aman(tk.tema) + ' &middot; Gelombang ' + aman(tk.gelombang) + '</span>'
+    + '<h1>Tim KKN Kelurahan Lompoe</h1>'
+    + '<p class="pengantar">Profil ' + tk.anggota.length + ' mahasiswa ' + aman(tk.institusi)
+    + ' yang melaksanakan pendataan lapangan, pemetaan spasial, dan program kerja tematik perubahan iklim di '
+    + aman(tk.lokasi) + ' tahun ' + aman(tk.tahun) + '.</p>'
+    + '</div>'
+    + '<div class="tab-baris" role="tablist" aria-label="Bagian halaman Tim KKN">'
+    + '<button type="button" class="tab-tombol" role="tab" id="tab-proker" data-tab-tim="proker" '
+    + 'aria-controls="panel-proker" aria-selected="' + (prokerAktif ? 'true' : 'false') + '">Program Kerja (' + tk.anggota.length + ')</button>'
+    + '<button type="button" class="tab-tombol" role="tab" id="tab-struktur" data-tab-tim="struktur" '
+    + 'aria-controls="panel-struktur" aria-selected="' + (prokerAktif ? 'false' : 'true') + '">Struktur Organisasi</button>'
+    + '</div>'
+    + '<section id="panel-proker" class="tab-panel" role="tabpanel" aria-labelledby="tab-proker"' + (prokerAktif ? '' : ' hidden') + '>'
+    + '<div class="daftar-anggota">' + kartuAnggota + '</div>'
+    + '</section>'
+    + '<section id="panel-struktur" class="tab-panel" role="tabpanel" aria-labelledby="tab-struktur"' + (prokerAktif ? ' hidden' : '') + '>'
+    + baganHTML
+    + '</section>'
+    + keretaFoto(
+        tk.foto_tim,
+        'tim',
+        'kereta-persegi',
+        'Kebersamaan Tim KKN Gelombang ' + tk.gelombang,
+        'Dokumentasi tim selama masa pengabdian di Kelurahan Lompoe.',
+        ''
+      );
+}
+
+function ambilDaftarLightbox(grup) {
+  var tk = negara.timKkn;
+  if (!tk) return [];
+  if (grup === 'kegiatan') {
+    return (tk.foto_kegiatan || []).map(function (f) { return { src: f.full, alt: f.alt }; });
+  }
+  if (grup === 'tim') {
+    return (tk.foto_tim || []).map(function (f) { return { src: f.full, alt: f.alt }; });
+  }
+  if (grup && grup.indexOf('proker-') === 0) {
+    var id = grup.slice(7);
+    var m = (tk.anggota || []).filter(function (a) { return a.id === id; })[0];
+    if (m) return (m.foto_proker || []).map(function (f) { return { src: f.src, alt: f.alt }; });
+  }
+  return [];
+}
+
+function pastikanLightbox() {
+  if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') return null;
+  var box = el('lightbox-kkn');
+  if (box) return box;
+  box = document.createElement('div');
+  box.id = 'lightbox-kkn';
+  box.className = 'lightbox';
+  box.hidden = true;
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Pratinjau foto');
+  box.innerHTML = '<div class="lightbox-latar" data-lb-tutup="1"></div>'
+    + '<div class="lightbox-kotak">'
+    + '<button type="button" class="lightbox-tutup" id="lb-tutup" aria-label="Tutup pratinjau">&times;</button>'
+    + '<div class="lightbox-tahap">'
+    + '<button type="button" class="lightbox-nav lightbox-kiri" id="lb-kiri" aria-label="Foto sebelumnya">&#8249;</button>'
+    + '<img id="lb-gambar" src="" alt="">'
+    + '<button type="button" class="lightbox-nav lightbox-kanan" id="lb-kanan" aria-label="Foto berikutnya">&#8250;</button>'
+    + '</div>'
+    + '<div class="lightbox-bawah">'
+    + '<p class="lightbox-ket" id="lb-ket"></p>'
+    + '<span class="lightbox-hitung" id="lb-hitung"></span>'
+    + '</div></div>';
+  document.body.appendChild(box);
+
+  box.addEventListener('click', function (e) {
+    if (e.target && e.target.getAttribute && e.target.getAttribute('data-lb-tutup')) tutupLightbox();
+  });
+  el('lb-tutup').addEventListener('click', tutupLightbox);
+  el('lb-kiri').addEventListener('click', function () { geserLightbox(-1); });
+  el('lb-kanan').addEventListener('click', function () { geserLightbox(1); });
+  return box;
+}
+
+function tampilkanLightboxIndeks() {
+  if (!lightboxDaftar.length) return;
+  var item = lightboxDaftar[lightboxIndeks];
+  var img = el('lb-gambar');
+  var ket = el('lb-ket');
+  var hit = el('lb-hitung');
+  if (img) { img.src = item.src; img.alt = item.alt; }
+  if (ket) ket.textContent = item.alt;
+  if (hit) hit.textContent = (lightboxIndeks + 1) + ' / ' + lightboxDaftar.length;
+  var kiri = el('lb-kiri');
+  var kanan = el('lb-kanan');
+  if (kiri) kiri.hidden = lightboxDaftar.length <= 1;
+  if (kanan) kanan.hidden = lightboxDaftar.length <= 1;
+}
+
+function bukaLightbox(grup, idx) {
+  var daftar = ambilDaftarLightbox(grup);
+  if (!daftar.length) return;
+  var box = pastikanLightbox();
+  if (!box) return;
+  lightboxDaftar = daftar;
+  lightboxIndeks = Math.max(0, Math.min(daftar.length - 1, Number(idx) || 0));
+  tampilkanLightboxIndeks();
+  box.hidden = false;
+  if (document.body && document.body.classList) document.body.classList.add('lightbox-terbuka');
+  var t = el('lb-tutup');
+  if (t && typeof t.focus === 'function') t.focus();
+}
+
+function geserLightbox(delta) {
+  if (!lightboxDaftar.length) return;
+  lightboxIndeks = (lightboxIndeks + delta + lightboxDaftar.length) % lightboxDaftar.length;
+  tampilkanLightboxIndeks();
+}
+
+function tutupLightbox() {
+  var box = el('lightbox-kkn');
+  if (box) box.hidden = true;
+  if (typeof document !== 'undefined' && document.body && document.body.classList) {
+    document.body.classList.remove('lightbox-terbuka');
+  }
 }
 
 // ---------------------------------------------------------------- metodologi
@@ -1543,6 +1803,50 @@ function pasangInteraksiHalaman() {
       });
     }
   }
+
+  // 7. Tab Tim KKN (Program Kerja / Struktur Organisasi) & lompat dari bagan
+  var tombolTab = hal.querySelectorAll('[data-tab-tim]');
+  function aktifkanTabTim(nama) {
+    tabTimAktif = nama === 'struktur' ? 'struktur' : 'proker';
+    for (var tb = 0; tb < tombolTab.length; tb++) {
+      var cocok = tombolTab[tb].getAttribute('data-tab-tim') === tabTimAktif;
+      tombolTab[tb].setAttribute('aria-selected', cocok ? 'true' : 'false');
+    }
+    var pProker = el('panel-proker');
+    var pStruktur = el('panel-struktur');
+    if (pProker) pProker.hidden = tabTimAktif !== 'proker';
+    if (pStruktur) pStruktur.hidden = tabTimAktif !== 'struktur';
+  }
+  if (tombolTab.length) {
+    for (var tb = 0; tb < tombolTab.length; tb++) {
+      tombolTab[tb].addEventListener('click', function () {
+        aktifkanTabTim(this.getAttribute('data-tab-tim'));
+      });
+    }
+  }
+  var tombolLompat = hal.querySelectorAll('[data-lompat-anggota]');
+  if (tombolLompat.length) {
+    for (var la = 0; la < tombolLompat.length; la++) {
+      tombolLompat[la].addEventListener('click', function () {
+        var idTarget = this.getAttribute('data-lompat-anggota');
+        aktifkanTabTim('proker');
+        var kartu = el('anggota-' + idTarget);
+        if (kartu && typeof kartu.scrollIntoView === 'function') {
+          kartu.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
+  }
+
+  // 8. Lightbox foto (proker, kereta foto tim, kereta foto kegiatan)
+  var tombolLb = hal.querySelectorAll('[data-lb-grup]');
+  if (tombolLb.length) {
+    for (var lb = 0; lb < tombolLb.length; lb++) {
+      tombolLb[lb].addEventListener('click', function () {
+        bukaLightbox(this.getAttribute('data-lb-grup'), this.getAttribute('data-lb-idx'));
+      });
+    }
+  }
 }
 
 function gambar() {
@@ -1559,6 +1863,7 @@ function gambar() {
   else if (bagian[0] === 'bencana' && bagian[1]) isi = halamanBencanaSatu(bagian[1]);
   else if (bagian[0] === 'bencana') isi = halamanBencana();
   else if (bagian[0] === 'metodologi') isi = halamanMetodologi();
+  else if (bagian[0] === 'tim-kkn') isi = halamanTimKKN();
   else { isi = beranda(); jalur = ''; }
 
   susunMenu(jalur);
@@ -1603,10 +1908,17 @@ function mulai() {
   });
 
   document.addEventListener('keydown', function (e) {
+    var box = el('lightbox-kkn');
+    var lbTerbuka = box && !box.hidden;
     if (e.key === 'Escape' || e.keyCode === 27) {
       tutupSubMenu();
+      tutupLightbox();
       var panel = el('peta-panel');
       if (panel && panel.classList) panel.classList.remove('layar-penuh');
+    } else if (lbTerbuka && (e.key === 'ArrowLeft' || e.keyCode === 37)) {
+      geserLightbox(-1);
+    } else if (lbTerbuka && (e.key === 'ArrowRight' || e.keyCode === 39)) {
+      geserLightbox(1);
     }
   });
   document.addEventListener('click', function (e) {
@@ -1631,7 +1943,8 @@ function mulai() {
         ambilJSON(KONFIG.bencana),
         ambilJSON(KONFIG.kerentanan),
         ambilJSON(KONFIG.batas),
-        ambilJSON(KONFIG.cakupan.rute)
+        ambilJSON(KONFIG.cakupan.rute),
+        ambilJSON(KONFIG.timKkn)
       ]);
     })
     .then(function (hasil) {
@@ -1641,6 +1954,7 @@ function mulai() {
       negara.kerentanan = hasil[3];
       negara.batas = hasil[4];
       negara.rute = hasil[5];
+      negara.timKkn = hasil[6];
 
       var masalah = periksaData(d.kolom, d.data, rubrik);
       if (masalah.length) {
