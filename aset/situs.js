@@ -508,7 +508,13 @@ function beranda() {
   var kartuRW = kartuTiapRW();
 
   return '<div class="sambutan">'
+    + '<div class="hero-atas">'
     + '<span class="hero-eyebrow">' + ikon('layers', true) + ' Sistem Informasi Data Kelurahan Lompoe</span>'
+    + '<div class="logo-baris" aria-label="Logo kelembagaan">'
+    + '<img src="aset/logo/kel-lompoe.png" alt="Logo Kelurahan Lompoe" decoding="async">'
+    + '<img src="aset/logo/kota-parepare.png" alt="Logo Pemerintah Kota Parepare" decoding="async">'
+    + '<img src="aset/logo/kkn-unhas.png" alt="Logo KKN Universitas Hasanuddin" decoding="async">'
+    + '</div></div>'
     + '<h1>SIDAK-EcoGreen Kelurahan Lompoe</h1>'
     + '<p>Portal data sosial ekonomi rumah tangga, cakupan layanan jemput sampah, kerentanan '
     + 'iklim wilayah, dan peta risiko bencana Kelurahan Lompoe, Kecamatan Bacukiki, Kota Parepare. '
@@ -636,7 +642,6 @@ function keretaFoto(daftar, namaGrup, kelasBentuk, judul, subjudul, tautanKanan)
     + '<div class="kereta-grup">' + butir + '</div>'
     + '<div class="kereta-grup" aria-hidden="true">' + salinan + '</div>'
     + '</div></div>'
-    + '<p class="kereta-petunjuk">Arahkan kursor untuk menjeda, atau klik foto untuk memperbesar.</p>'
     + '</section>';
 }
 
@@ -748,8 +753,8 @@ function halamanTimKKN() {
         tk.foto_tim,
         'tim',
         'kereta-persegi',
-        'Kebersamaan Tim KKN Gelombang ' + tk.gelombang,
-        'Dokumentasi tim selama masa pengabdian di Kelurahan Lompoe.',
+        'Galeri Tim KKN',
+        'Potret swafoto, kebersamaan, dan kenangan Tim KKN Gelombang ' + tk.gelombang + ' di Kelurahan Lompoe.',
         ''
       );
 }

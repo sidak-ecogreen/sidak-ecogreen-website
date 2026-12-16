@@ -110,7 +110,7 @@ code {
 }
 
 .bungkus { width: 100%; max-width: var(--lebar); margin: 0 auto; padding: 0 20px; }
-main.bungkus { min-height: 62vh; padding-top: 32px; padding-bottom: 64px; }
+main.bungkus { min-height: 62vh; padding-top: 32px; padding-bottom: 32px; }
 
 .sr {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -954,9 +954,44 @@ td.angka, th.angka {
   max-width: none;
 }
 
+.sambutan p,
+.tim-kepala p,
+.seksi-kereta-sub {
+  max-width: 82ch;
+}
+.hero-atas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.hero-atas .hero-eyebrow {
+  margin-bottom: 0;
+}
+.logo-baris {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.logo-baris img {
+  height: 38px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+.logo-baris-kaki {
+  margin-bottom: 10px;
+}
+.logo-baris-kaki img {
+  height: 30px;
+}
+
 /* ---------------------------------------------------------------- kereta foto (marquee 1 arah ke kanan) */
 .seksi-kereta {
-  margin-top: 44px;
+  margin-top: 32px;
   padding-top: 28px;
   border-top: 1px solid var(--garis);
 }
@@ -1160,14 +1195,26 @@ body.lightbox-terbuka {
 /* ---------------------------------------------------------------- kaki */
 .kaki {
   background: var(--latar); border-top: 1px solid var(--garis);
-  padding: 32px 0; margin-top: 48px;
+  padding: 26px 0; margin-top: 0;
 }
 .kaki-grid {
-  display: grid; gap: 20px 32px;
+  display: grid; gap: 18px 32px; align-items: start;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
-.kaki-utama { margin-bottom: 0.6em; font-size: 0.94rem; }
-.kaki-kecil { font-size: 0.83rem; color: var(--teks-lembut); margin-bottom: 0.5em; max-width: none; }
+.kaki-utama { margin-bottom: 0.35em; font-size: 0.94rem; }
+.kaki-kecil { font-size: 0.82rem; color: var(--teks-lembut); margin-bottom: 0.45em; max-width: none; }
+.kaki-sosial { margin: 8px 0 0; max-width: none; }
+.kaki-ig {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--font-judul); font-size: 0.84rem; font-weight: 600;
+  color: var(--hijau-tua); text-decoration: none;
+  background: var(--hijau-muda); border: 1px solid var(--hijau-garis);
+  border-radius: 999px; padding: 5px 12px;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.kaki-ig:hover {
+  background: var(--hijau); color: #ffffff; border-color: var(--hijau);
+}
 
 /* ---------------------------------------------------------------- tablet & ponsel */
 @media (max-width: 960px) {
@@ -1185,8 +1232,9 @@ body.lightbox-terbuka {
   .navigasi ul { flex-direction: column; gap: 0; }
   .navigasi a { border-bottom: 1px solid rgba(255, 255, 255, 0.12); border-left: 3px solid transparent; }
   .navigasi a[aria-current="page"] { border-bottom-color: rgba(255, 255, 255, 0.12); border-left-color: #fff; }
-  main.bungkus { padding-top: 22px; padding-bottom: 48px; }
+  main.bungkus { padding-top: 22px; padding-bottom: 28px; }
   .sambutan { padding: 20px; }
+  .logo-baris img { height: 30px; }
   .loncat-bar { position: static; }
   .cari-variabel { width: 100%; min-width: 0; }
   .tombol-peta { min-width: 44px; min-height: 44px; }
