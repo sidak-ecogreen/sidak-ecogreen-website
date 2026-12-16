@@ -513,6 +513,7 @@ function beranda() {
     + '<div class="logo-baris" aria-label="Logo kelembagaan">'
     + '<img src="aset/logo/kel-lompoe.png" alt="Logo Kelurahan Lompoe" decoding="async">'
     + '<img src="aset/logo/kota-parepare.png" alt="Logo Pemerintah Kota Parepare" decoding="async">'
+    + '<img src="aset/logo/logo-kkn.png" alt="Logo KKN 116 Proklim Kelurahan Lompoe" decoding="async">'
     + '<img src="aset/logo/kkn-unhas.png" alt="Logo KKN Universitas Hasanuddin" decoding="async">'
     + '</div></div>'
     + '<h1>SIDAK-EcoGreen Kelurahan Lompoe</h1>'
