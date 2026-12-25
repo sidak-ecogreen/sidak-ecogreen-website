@@ -618,7 +618,7 @@ function keretaFoto(daftar, namaGrup, kelasBentuk, judul, subjudul, tautanKanan)
     return '<button type="button" class="kereta-butir ' + kelasBentuk + '" '
       + 'data-lb-grup="' + aman(namaGrup) + '" data-lb-idx="' + i + '" '
       + 'aria-label="Perbesar: ' + aman(f.alt) + '">'
-      + '<img src="' + aman(f.thumb) + '" alt="' + aman(f.alt) + '" loading="lazy" decoding="async">'
+      + '<img src="' + aman(f.thumb) + '" alt="' + aman(f.alt) + '" loading="eager" decoding="async">'
       + '</button>';
   }).join('');
 
@@ -626,7 +626,7 @@ function keretaFoto(daftar, namaGrup, kelasBentuk, judul, subjudul, tautanKanan)
     return '<button type="button" class="kereta-butir ' + kelasBentuk + '" '
       + 'data-lb-grup="' + aman(namaGrup) + '" data-lb-idx="' + i + '" tabindex="-1" '
       + 'aria-hidden="true">'
-      + '<img src="' + aman(f.thumb) + '" alt="" loading="lazy" decoding="async">'
+      + '<img src="' + aman(f.thumb) + '" alt="" loading="eager" decoding="async">'
       + '</button>';
   }).join('');
 
